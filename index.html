@@ -26,6 +26,7 @@ body{
   background:var(--bg);color:#333333;font-size:15px;line-height:1.7;padding-bottom:76px;
 }
 .hidden{display:none !important;}
+.h-ico{width:18px;height:18px;vertical-align:-3px;margin-right:6px;flex-shrink:0;}
 
 /* 顶部 */
 .topbar{background:linear-gradient(135deg,var(--primary-deep),var(--primary));color:#fff;padding:16px 18px;position:sticky;top:0;z-index:10;}
@@ -164,7 +165,8 @@ textarea:focus{border-color:var(--primary);}
 .float.f4{bottom:4%;right:-2%;}
 .land-feats{max-width:1120px;margin:18px auto 0;padding:0 22px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
 .land-feat{background:linear-gradient(160deg,#fffdf9 0%,#fcecf1 100%);border-radius:18px;padding:20px;box-shadow:0 6px 18px rgba(197,115,141,.1);border:1px solid #f8e7ec;}
-.land-feat .ic{font-size:22px;display:inline-block;}
+.land-feat .ic{width:44px;height:44px;border-radius:12px;background:var(--primary-light);display:flex;align-items:center;justify-content:center;color:var(--primary-deep);margin-bottom:8px;}
+.land-feat .ic svg{width:22px;height:22px;}
 .land-feat b{display:block;color:var(--dark);margin:7px 0 3px;font-size:15px;}
 .land-feat p{font-size:12.5px;color:var(--gray);line-height:1.6;}
 .land-foot{text-align:center;font-size:11.5px;color:#a88390;padding:26px 22px 0;}
@@ -191,7 +193,8 @@ textarea:focus{border-color:var(--primary);}
   flex:1;background:none;border:none;padding:9px 0 8px;font-size:11.5px;color:var(--gray);cursor:pointer;
 }
 .nav button .ico{display:block;font-size:19px;margin-bottom:1px;}
-.nav button.active{color:var(--primary);font-weight:600;}
+.nav button .ico svg{width:21px;height:21px;margin:0 auto;display:block;}
+.nav button.active{color:var(--primary-deep);font-weight:600;}
 
 /* 动效 */
 @keyframes fadeInUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
@@ -234,6 +237,26 @@ textarea:focus{border-color:var(--primary);}
   input,select,textarea{font-size:16px;}
   .about-grid{grid-template-columns:1fr;}
 }
+
+/* 医生端 */
+.doctor-entry{text-align:center;font-size:13px;color:var(--primary-deep);padding:4px 0 12px;cursor:pointer;text-decoration:underline;}
+.doctor-top{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,var(--primary-deep),var(--primary));color:#fff;padding:14px 18px;}
+.doctor-top .t{font-weight:600;font-size:17px;}
+.doctor-top button{background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer;}
+.stat-row{display:flex;gap:10px;margin:12px 16px;}
+.stat{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 8px;text-align:center;}
+.stat .n{font-size:22px;font-weight:700;color:var(--dark);}
+.stat .l{font-size:12px;color:var(--gray);margin-top:2px;}
+.doc-card{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:10px 0;padding:13px;cursor:pointer;}
+.doc-card .top{display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.doc-card .name{font-weight:600;color:var(--dark);font-size:15px;}
+.doc-card .meta{font-size:12px;color:var(--gray);margin-top:4px;}
+.doc-card .risk{display:inline-block;font-size:12px;padding:2px 10px;border-radius:20px;white-space:nowrap;}
+
+/* 智能建档子标签 */
+.subtab-bar{display:flex;gap:10px;padding:12px 16px 2px;}
+.subtab{flex:1;padding:10px 0;border:1px solid var(--line);background:var(--card);color:var(--gray);font-size:14px;cursor:pointer;border-radius:12px;}
+.subtab.active{background:linear-gradient(135deg,var(--primary-deep),var(--primary));color:#fff;font-weight:600;border-color:transparent;}
 </style>
 </head>
 <body>
@@ -267,19 +290,19 @@ textarea:focus{border-color:var(--primary);}
       </div>
       <div class="hero-illust">
         <div class="illust-core">🌸</div>
-        <div class="float f1">📋 智能建档</div>
-        <div class="float f2">🔍 风险分层</div>
-        <div class="float f3">🥗 个性化方案</div>
-        <div class="float f4">💬 健康问答</div>
+        <div class="float f1"><svg class="h-ico" style="width:14px;height:14px;vertical-align:-2px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3a1 1 0 011-1h4a1 1 0 011 1v1"/><path d="M9 11h6M9 15h6"/></svg>智能建档</div>
+        <div class="float f2"><svg class="h-ico" style="width:14px;height:14px;vertical-align:-2px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>风险分层</div>
+        <div class="float f3"><svg class="h-ico" style="width:14px;height:14px;vertical-align:-2px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.6l-1-1a5.5 5.5 0 00-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 000-7.8z"/></svg>个性化方案</div>
+        <div class="float f4"><svg class="h-ico" style="width:14px;height:14px;vertical-align:-2px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 01-8.5 8.5 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8A8.5 8.5 0 0112.5 3h.5a8.48 8.48 0 018 8v.5z"/></svg>健康问答</div>
       </div>
     </div>
     <div class="land-feats" id="land-feats">
-      <div class="land-feat"><span class="ic">📋</span><b>智能建档</b><p>月经周期、症状、体检指标一站式记录</p></div>
-      <div class="land-feat"><span class="ic">🔍</span><b>AI 风险评估</b><p>基于医学指南的个性化风险分层与就医建议</p></div>
-      <div class="land-feat"><span class="ic">🥗</span><b>个性化方案</b><p>饮食、运动、体重管理建议，持续跟踪</p></div>
-      <div class="land-feat"><span class="ic">📊</span><b>周期与趋势</b><p>月经周期、体重变化趋势，一目了然</p></div>
-      <div class="land-feat"><span class="ic">⏰</span><b>复诊提醒</b><p>复查、复诊倒计时，不错过关键节点</p></div>
-      <div class="land-feat"><span class="ic">💬</span><b>健康问答</b><p>PCOS 常见问题随时查，科普不迷路</p></div>
+      <div class="land-feat"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3a1 1 0 011-1h4a1 1 0 011 1v1"/><path d="M9 11h6M9 15h6"/></svg></span><b>智能建档</b><p>月经周期、症状、体检指标一站式记录</p></div>
+      <div class="land-feat"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></span><b>AI 风险评估</b><p>基于医学指南的个性化风险分层与就医建议</p></div>
+      <div class="land-feat"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></span><b>个性化方案</b><p>饮食、运动、体重管理建议，持续跟踪</p></div>
+      <div class="land-feat"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M4 15l4-4 3 3 5-6 3 3"/></svg></span><b>周期与趋势</b><p>月经周期、体重变化趋势，一目了然</p></div>
+      <div class="land-feat"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0112 0c0 4 2 6 2 6H4s2-2 2-6"/><path d="M10.5 21a2 2 0 003 0"/></svg></span><b>复诊提醒</b><p>复查、复诊倒计时，不错过关键节点</p></div>
+      <div class="land-feat"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 01-8.5 8.5 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8A8.5 8.5 0 0112.5 3h.5a8.48 8.48 0 018 8v.5z"/></svg></span><b>健康问答</b><p>PCOS 常见问题随时查，科普不迷路</p></div>
     </div>
     <div class="about-sec">
       <div class="about-title">关于我们</div>
@@ -289,30 +312,37 @@ textarea:focus{border-color:var(--primary);}
         <div class="about-card"><h3>团队介绍</h3><p>创始人毕业于基础医学专业，负责医学规则与内容；技术合伙人负责产品研发；并邀请妇产科、内分泌科医生担任医学顾问。</p></div>
       </div>
     </div>
+    <div class="doctor-entry" onclick="openDoctor()"><svg class="h-ico" style="width:15px;height:15px;vertical-align:-2px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v3a5 5 0 0010 0V2"/><path d="M4 2H2v3a2 2 0 002 2h1"/><path d="M14 2h2v3a2 2 0 01-2 2h-1"/><path d="M9 12v3a4 4 0 008 0v-3"/></svg>医生端演示入口 →</div>
     <p class="land-foot">本工具仅为健康科普辅助工具，不能替代线下医师面诊，存在异常请及时就医</p>
   </section>
   <!-- 首页 -->
   <section id="page-home" class="hidden"></section>
-  <!-- 记录 -->
-  <section id="page-track" class="hidden"></section>
-  <!-- 档案 -->
-  <section id="page-record" class="hidden"></section>
+  <!-- 智能建档 -->
+  <section id="page-profile" class="hidden">
+    <div class="subtab-bar">
+      <button class="subtab active" data-sub="basic" onclick="switchProfileTab('basic')">基础档案</button>
+      <button class="subtab" data-sub="dynamic" onclick="switchProfileTab('dynamic')">动态记录</button>
+    </div>
+    <div id="profile-basic"></div>
+    <div id="profile-dynamic" class="hidden"></div>
+  </section>
   <!-- 科普 -->
   <section id="page-article" class="hidden"></section>
   <!-- 资料 -->
   <section id="page-material" class="hidden"></section>
   <!-- 问答 -->
   <section id="page-qa" class="hidden"></section>
+  <!-- 医生端 -->
+  <section id="page-doctor" class="hidden"></section>
 </main>
 
 <!-- 底部导航 -->
 <nav class="nav">
-  <button data-page="home" class="active"><span class="ico">🏠</span>首页</button>
-  <button data-page="track"><span class="ico">📊</span>记录</button>
-  <button data-page="record"><span class="ico">📋</span>档案</button>
-  <button data-page="material"><span class="ico">📚</span>资料</button>
-  <button data-page="article"><span class="ico">📖</span>科普</button>
-  <button data-page="qa"><span class="ico">💬</span>问答</button>
+  <button data-page="home" class="active"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 001 1h12a1 1 0 001-1V9.5"/></svg></span>首页</button>
+  <button data-page="profile"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3a1 1 0 011-1h4a1 1 0 011 1v1"/><path d="M9 11h6M9 15h6"/></svg></span>智能建档</button>
+  <button data-page="material"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg></span>资料</button>
+  <button data-page="article"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/></svg></span>科普</button>
+  <button data-page="qa"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 01-8.5 8.5 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8A8.5 8.5 0 0112.5 3h.5a8.48 8.48 0 018 8v.5z"/></svg></span>问答</button>
 </nav>
 
 <!-- 首次同意弹窗 -->
@@ -338,6 +368,22 @@ function load(){ try{ return JSON.parse(localStorage.getItem(KEY)) || {}; }catch
 function save(){ localStorage.setItem(KEY, JSON.stringify(db)); }
 function arr(k){ db[k] = db[k] || []; return db[k]; }
 
+const ICONS = {
+  calendar:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  bell:'<path d="M6 9a6 6 0 0112 0c0 4 2 6 2 6H4s2-2 2-6"/><path d="M10.5 21a2 2 0 003 0"/>',
+  chart:'<path d="M3 20h18"/><path d="M4 15l4-4 3 3 5-6 3 3"/>',
+  heart:'<path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.6l-1-1a5.5 5.5 0 00-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 000-7.8z"/>',
+  book:'<path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/>',
+  pen:'<path d="M17 3a2.83 2.83 0 114 4L7.5 20.5 2 22l1.5-5.5z"/>',
+  activity:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+  doctor:'<path d="M4 2v3a5 5 0 0010 0V2"/><path d="M4 2H2v3a2 2 0 002 2h1"/><path d="M14 2h2v3a2 2 0 01-2 2h-1"/><path d="M9 12v3a4 4 0 008 0v-3"/>',
+};
+function ico(name, size){
+  const p = ICONS[name] || '';
+  const s = size ? `width:${size}px;height:${size}px;margin-right:0;` : '';
+  return `<svg class="h-ico"${s?` style="${s}"`:''} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+}
+
 /* ============ 日期工具 ============ */
 function parseDate(s){ const p=s.split('-').map(Number); return new Date(p[0],p[1]-1,p[2]); }
 function toISO(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
@@ -361,7 +407,7 @@ function declineConsent(){
 }
 
 /* ============ 导航 ============ */
-const PAGES = ['home','track','record','material','article','qa'];
+const PAGES = ['home','profile','material','article','qa'];
 function showPage(name){
   PAGES.forEach(p=>{
     document.getElementById('page-'+p).classList.toggle('hidden', p!==name);
@@ -370,8 +416,7 @@ function showPage(name){
     b.classList.toggle('active', b.dataset.page===name);
   });
   if(name==='home') renderHome();
-  if(name==='track') renderTrack();
-  if(name==='record') renderRecord();
+  if(name==='profile') renderProfile();
   if(name==='material') renderMaterial();
   if(name==='article') renderArticleList();
   if(name==='qa') renderQA();
@@ -519,7 +564,7 @@ function renderHome(){
         <div style="font-size:40px;">🌸</div>
         <h2 style="margin:12px 0 6px;">欢迎使用「她愈」</h2>
         <p style="color:var(--gray);font-size:14px;">先完善健康档案，我们为您生成个性化的风险分层与管理方案。</p>
-        <button class="btn primary" onclick="showPage('record')">去填写健康档案</button>
+        <button class="btn primary" onclick="showPage('profile')">去填写健康档案</button>
       </div>`;
     return;
   }
@@ -532,7 +577,7 @@ function renderHome(){
 
   let remHtml = '';
   if(rem.length){
-    remHtml = `<div class="card"><h2>⏰ 复诊提醒</h2>` + rem.slice(0,3).map(x=>{
+    remHtml = `<div class="card"><h2>${ico('bell')}复诊提醒</h2>` + rem.slice(0,3).map(x=>{
       const d = daysUntil(x.date);
       const cls = d<0 ? 'due' : (d<=7 ? 'soon' : 'ok');
       const txt = d<0 ? '已过期' : (d===0 ? '今天' : d+' 天后');
@@ -542,7 +587,7 @@ function renderHome(){
 
   let hisHtml = '';
   if(his.length){
-    hisHtml = `<div class="card"><h2>📈 历史评估</h2>` + his.map(h=>{
+    hisHtml = `<div class="card"><h2>${ico('chart')}历史评估</h2>` + his.map(h=>{
       const m = RISK_META[h.risk]||RISK_META.low;
       return `<div class="rec-row"><span class="d">${h.date}</span><span class="v">${m.level}</span><span class="v">BMI ${h.bmi||'-'}</span></div>`;
     }).join('') + `</div>`;
@@ -561,11 +606,11 @@ function renderHome(){
         <div class="metric"><div class="num">${METAB_META[r.metabolic]}</div><div class="lbl">代谢情况</div></div>
       </div>
       <p class="hint">* 结果基于档案与鹿特丹标准（三选二）简化计算，仅供参考。</p>
-      <button class="btn ghost" onclick="showPage('record')">修改健康档案</button>
+      <button class="btn ghost" onclick="showPage('profile')">修改健康档案</button>
     </div>
 
     <div class="card">
-      <h2>🥗 我的管理方案</h2>
+      <h2>${ico('heart')}我的管理方案</h2>
       ${items.map(i=>`<div class="plan-item"><b>${i.t}</b><span>${i.d}</span></div>`).join('')}
       <p class="hint">* 本方案为通用健康管理建议，具体请遵医嘱。</p>
     </div>
@@ -575,7 +620,7 @@ function renderHome(){
 
 /* ============ 渲染：记录 ============ */
 function renderTrack(){
-  const el = document.getElementById('page-track');
+  const el = document.getElementById('profile-dynamic');
   const cycles = arr('cycles');
   const weights = arr('weights');
   const symptoms = arr('symptoms');
@@ -617,8 +662,9 @@ function renderTrack(){
   }).join('') || '<p class="empty">暂无提醒</p>';
 
   el.innerHTML = `
+    <p class="hint" style="margin:14px 16px 4px;">持续记录经期、症状、体重，跟踪身体变化趋势</p>
     <div class="card">
-      <h2>🩸 月经周期记录</h2>
+      <h2>${ico('calendar')}月经周期记录</h2>
       ${cycleInfo}
       <div class="row2" style="margin-top:6px;">
         <div><label class="f" style="margin-top:0;">开始日期</label><input type="date" id="cycle-start" value="${todayStr()}"></div>
@@ -630,7 +676,7 @@ function renderTrack(){
     </div>
 
     <div class="card">
-      <h2>⚖️ 体重 / 腰围</h2>
+      <h2>${ico('activity')}体重 / 腰围</h2>
       <div class="row2" style="margin-bottom:8px;">
         <input type="number" id="w-weight" placeholder="体重 kg" step="0.1">
         <input type="number" id="w-waist" placeholder="腰围 cm" step="0.1">
@@ -646,7 +692,7 @@ function renderTrack(){
     </div>
 
     <div class="card">
-      <h2>📝 症状日记</h2>
+      <h2>${ico('pen')}症状日记</h2>
       <input type="date" id="s-date" value="${todayStr()}">
       <input type="text" id="s-text" placeholder="记录你的症状（可点下方标签快速添加，或自己输入）" style="margin-top:8px;">
       <p class="hint" style="margin-top:10px;">常见 PCOS 症状（点选快速添加，可多选）：</p>
@@ -670,7 +716,7 @@ function renderTrack(){
     </div>
 
     <div class="card">
-      <h2>⏰ 复诊 / 复查提醒</h2>
+      <h2>${ico('bell')}复诊 / 复查提醒</h2>
       <div style="display:flex;gap:8px;">
         <input type="text" id="r-label" placeholder="提醒内容（如：复查性激素）" style="flex:1;">
       </div>
@@ -728,9 +774,25 @@ function delReminder(i){
   save(); renderTrack();
 }
 
+/* ============ 渲染：智能建档（基础档案 + 动态记录） ============ */
+function renderProfile(){
+  renderRecord();
+  renderTrack();
+  switchProfileTab(db.profileTab || 'basic');
+}
+function switchProfileTab(name){
+  db.profileTab = name;
+  save();
+  document.querySelectorAll('.subtab').forEach(b=>{
+    b.classList.toggle('active', b.dataset.sub===name);
+  });
+  document.getElementById('profile-basic').classList.toggle('hidden', name!=='basic');
+  document.getElementById('profile-dynamic').classList.toggle('hidden', name!=='dynamic');
+}
+
 /* ============ 渲染：档案表单 ============ */
 function renderRecord(){
-  const el = document.getElementById('page-record');
+  const el = document.getElementById('profile-basic');
   const rec = db.record || {};
   const v = (k,def='')=> rec[k]!==undefined ? rec[k] : def;
   const opt = (sel,val)=> sel===val ? 'selected' : '';
@@ -738,8 +800,8 @@ function renderRecord(){
 
   el.innerHTML = `
     <div class="card">
-      <h2>健康档案</h2>
-      <p class="hint">数据仅保存在本机浏览器，不会上传。请如实填写。</p>
+      <h2>基础档案</h2>
+      <p class="hint">填写您的基础健康信息，用于评估参考，无需频繁修改</p>
       <div class="progress-wrap">
         <div class="progress-label"><span>填写进度</span><span id="progress-pct">0%</span></div>
         <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
@@ -986,7 +1048,7 @@ function renderMaterial(){
   const list = mats.map((m,i)=>`<div class="mat-item"><span class="t">${escapeHtml(m.title)}</span><span class="meta">${(m.content||'').length} 字</span><button class="btn mini" onclick="delMaterial(${i})">删除</button></div>`).join('') || '<p class="empty">还没有资料，添加后 AI 问答会优先参考你的资料回答</p>';
   el.innerHTML = `
     <div class="card">
-      <h2>📚 我的资料库</h2>
+      <h2>${ico('book')}我的资料库</h2>
       <p class="hint">把医学资料（指南、论文、笔记）粘贴到这里，AI 问答会优先基于这些资料回答。</p>
       <label class="f">资料标题</label>
       <input type="text" id="mat-title" placeholder="如：PCOS 诊疗指南要点">
@@ -1008,6 +1070,77 @@ function delMaterial(i){
   list.splice(i,1);
   db.materials = list;
   save(); renderMaterial();
+}
+
+/* ============ 医生端 ============ */
+const DOCTOR_PATIENTS = [
+  {id:1, name:'李*', age:24, risk:'high', crit:2, bmi:'27.5', last:'2026-11-20', cycle:'稀发（约45天）', symptoms:'痤疮、多毛', note:'胰岛素抵抗明显，建议完善OGTT，强化减重。'},
+  {id:2, name:'王*', age:28, risk:'mid', crit:2, bmi:'23.1', last:'2026-11-15', cycle:'不规律', symptoms:'脱发', note:'备孕中，建议监测排卵、继续生活方式干预。'},
+  {id:3, name:'张*', age:22, risk:'low', crit:1, bmi:'21.0', last:'2026-11-18', cycle:'规律', symptoms:'偶发痤疮', note:'整体平稳，定期随访即可。'},
+  {id:4, name:'赵*', age:26, risk:'high', crit:2, bmi:'29.8', last:'2026-11-22', cycle:'闭经（3个月）', symptoms:'体重增加、黑棘皮', note:'肥胖合并代谢异常，建议尽快内分泌科就诊。'},
+  {id:5, name:'陈*', age:23, risk:'mid', crit:2, bmi:'24.6', last:'2026-11-10', cycle:'频发（<21天）', symptoms:'痛经', note:'月经频发，建议复查性激素。'},
+];
+function openDoctor(){
+  document.getElementById('page-landing').classList.add('hidden');
+  document.querySelector('.topbar').classList.add('hidden');
+  document.querySelector('.nav').classList.add('hidden');
+  PAGES.forEach(p=>{ document.getElementById('page-'+p).classList.add('hidden'); });
+  document.getElementById('page-doctor').classList.remove('hidden');
+  renderDoctorLogin();
+}
+function closeDoctor(){
+  document.getElementById('page-doctor').classList.add('hidden');
+  showLanding();
+}
+function renderDoctorLogin(){
+  document.getElementById('page-doctor').innerHTML = `
+    <div class="doctor-top"><span class="t">${ico('doctor')}她愈 · 医生端</span><button onclick="closeDoctor()">← 返回</button></div>
+    <div class="card" style="margin-top:40px;text-align:center;padding:30px 20px;">
+      <div style="text-align:center;color:var(--primary-deep);">${ico('doctor', 44)}</div>
+      <h2 style="margin:12px 0 6px;">医生工作台（演示）</h2>
+      <p class="hint">查看随访患者的风险分层与健康记录</p>
+      <button class="btn primary" onclick="renderDoctorDashboard()">进入工作台</button>
+    </div>`;
+}
+function renderDoctorDashboard(){
+  const ps = DOCTOR_PATIENTS;
+  const high = ps.filter(p=>p.risk==='high').length;
+  const mid = ps.filter(p=>p.risk==='mid').length;
+  const list = ps.map(p=>{
+    const m = RISK_META[p.risk];
+    return `<div class="doc-card" onclick="renderDoctorPatient(${p.id})">
+      <div class="top"><span class="name">${p.name}（${p.age}岁）</span><span class="risk ${m.cls}">${m.level}</span></div>
+      <div class="meta">BMI ${p.bmi} · ${p.cycle} · 最近随访 ${p.last}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('page-doctor').innerHTML = `
+    <div class="doctor-top"><span class="t">${ico('doctor')}医生工作台</span><button onclick="closeDoctor()">退出</button></div>
+    <div class="stat-row">
+      <div class="stat"><div class="n">${ps.length}</div><div class="l">随访患者</div></div>
+      <div class="stat"><div class="n">${high}</div><div class="l">建议就医</div></div>
+      <div class="stat"><div class="n">${mid}</div><div class="l">持续监测</div></div>
+    </div>
+    <div class="card"><h2>患者列表</h2>${list}</div>`;
+}
+function renderDoctorPatient(id){
+  const p = DOCTOR_PATIENTS.find(x=>x.id===id);
+  if(!p) return;
+  const m = RISK_META[p.risk];
+  document.getElementById('page-doctor').innerHTML = `
+    <div class="doctor-top"><span class="t">患者详情</span><button onclick="renderDoctorDashboard()">← 返回</button></div>
+    <div class="card">
+      <h2>${p.name}（${p.age}岁）</h2>
+      <div class="risk-badge ${m.cls}"><div class="level">${m.level}</div><div class="desc">${m.advice}</div></div>
+      <div class="metrics">
+        <div class="metric"><div class="num">${p.crit}/3</div><div class="lbl">诊断标准</div></div>
+        <div class="metric"><div class="num">${p.bmi}</div><div class="lbl">BMI</div></div>
+        <div class="metric"><div class="num">${p.last.slice(5)}</div><div class="lbl">最近随访</div></div>
+      </div>
+      <div class="plan-item"><b>月经</b><span>${p.cycle}</span></div>
+      <div class="plan-item"><b>症状</b><span>${p.symptoms}</span></div>
+      <div class="plan-item"><b>随访建议</b><span>${p.note}</span></div>
+      <p class="hint">* 演示数据，仅用于展示医生端形态。</p>
+    </div>`;
 }
 
 /* ============ 启动 ============ */
