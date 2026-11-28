@@ -257,6 +257,15 @@ textarea:focus{border-color:var(--primary);}
 .subtab-bar{display:flex;gap:10px;padding:12px 16px 2px;}
 .subtab{flex:1;padding:10px 0;border:1px solid var(--line);background:var(--card);color:var(--gray);font-size:14px;cursor:pointer;border-radius:12px;}
 .subtab.active{background:linear-gradient(135deg,var(--primary-deep),var(--primary));color:#fff;font-weight:600;border-color:transparent;}
+
+/* 科普折叠 */
+.art{margin:10px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;}
+.art summary{padding:11px 14px;font-size:14px;font-weight:600;color:var(--dark);cursor:pointer;list-style:none;position:relative;}
+.art summary::-webkit-details-marker{display:none;}
+.art summary::after{content:'＋';position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--primary-deep);font-size:16px;}
+.art[open] summary::after{content:'－';}
+.art .art-body{padding:2px 14px 12px;font-size:13.5px;color:var(--dark);line-height:1.7;}
+.art .art-body p{margin:8px 0;}
 </style>
 </head>
 <body>
@@ -289,7 +298,7 @@ textarea:focus{border-color:var(--primary);}
         </div>
       </div>
       <div class="hero-illust">
-        <div class="illust-core"><svg class="brand-svg" viewBox="0 0 120 120" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M60 14 C82 30 92 54 88 76 C84 96 74 104 60 104 C46 104 36 96 32 76 C28 54 38 30 60 14 Z" stroke="#D8A7B1" stroke-width="5"/><path d="M60 46 C68 54 72 62 70 72 C68 80 65 84 60 84 C55 84 52 80 50 72 C48 62 52 54 60 46 Z" stroke="#F3D4DE" stroke-width="4"/><circle cx="60" cy="68" r="4.5" fill="#D8A7B1"/></svg></div>
+        <div class="illust-core"><svg class="brand-svg" viewBox="0 0 120 120" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="60" cy="57" r="50" stroke="#F3D4DE" stroke-width="4" opacity="0.6"/><path d="M60 86 C45 74 34 60 34 45 C34 35 43 30 50 30 C55 30 59 32 60 36 C61 32 65 30 70 30 C77 30 86 35 86 45 C86 60 75 74 60 86 Z" stroke="#D8A7B1" stroke-width="5"/></svg></div>
         <div class="float f1"><svg class="h-ico" style="width:14px;height:14px;vertical-align:-2px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3a1 1 0 011-1h4a1 1 0 011 1v1"/><path d="M9 11h6M9 15h6"/></svg>智能建档</div>
         <div class="float f2"><svg class="h-ico" style="width:14px;height:14px;vertical-align:-2px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>风险分层</div>
         <div class="float f3"><svg class="h-ico" style="width:14px;height:14px;vertical-align:-2px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.6l-1-1a5.5 5.5 0 00-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 000-7.8z"/></svg>个性化方案</div>
@@ -326,10 +335,6 @@ textarea:focus{border-color:var(--primary);}
     <div id="profile-basic"></div>
     <div id="profile-dynamic" class="hidden"></div>
   </section>
-  <!-- 科普 -->
-  <section id="page-article" class="hidden"></section>
-  <!-- 资料 -->
-  <section id="page-material" class="hidden"></section>
   <!-- 问答 -->
   <section id="page-qa" class="hidden"></section>
   <!-- 医生端 -->
@@ -340,8 +345,6 @@ textarea:focus{border-color:var(--primary);}
 <nav class="nav">
   <button data-page="home" class="active"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 001 1h12a1 1 0 001-1V9.5"/></svg></span>首页</button>
   <button data-page="profile"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3a1 1 0 011-1h4a1 1 0 011 1v1"/><path d="M9 11h6M9 15h6"/></svg></span>智能建档</button>
-  <button data-page="material"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg></span>资料</button>
-  <button data-page="article"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/></svg></span>科普</button>
   <button data-page="qa"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 01-8.5 8.5 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8A8.5 8.5 0 0112.5 3h.5a8.48 8.48 0 018 8v.5z"/></svg></span>问答</button>
 </nav>
 
@@ -407,7 +410,7 @@ function declineConsent(){
 }
 
 /* ============ 导航 ============ */
-const PAGES = ['home','profile','material','article','qa'];
+const PAGES = ['home','profile','qa'];
 function showPage(name){
   PAGES.forEach(p=>{
     document.getElementById('page-'+p).classList.toggle('hidden', p!==name);
@@ -417,8 +420,6 @@ function showPage(name){
   });
   if(name==='home') renderHome();
   if(name==='profile') renderProfile();
-  if(name==='material') renderMaterial();
-  if(name==='article') renderArticleList();
   if(name==='qa') renderQA();
 }
 document.querySelectorAll('.nav button').forEach(b=>{
@@ -555,17 +556,27 @@ function svgChart(values, labels){
   return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;"><polyline points="${poly}" fill="none" stroke="#d6336c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>${dots}${txt}</svg>`;
 }
 
+/* ============ 科普折叠（首页展示） ============ */
+function articlesHTML(){
+  return `<div class="card"><h2>${ico('book')}科普知识</h2>` + ARTICLES.map(a=>`
+    <details class="art">
+      <summary>${a.title}</summary>
+      <div class="art-body">${a.content.map(p=>`<p>${p}</p>`).join('')}</div>
+    </details>`).join('') + `</div>`;
+}
+
 /* ============ 渲染：首页（仪表盘） ============ */
 function renderHome(){
   const el = document.getElementById('page-home');
   if(!db.record){
     el.innerHTML = `
       <div class="card" style="text-align:center;padding:32px 16px;">
-        <div style="font-size:40px;">🌸</div>
+        <svg style="width:52px;height:52px;display:inline-block;animation:breathe 4s ease-in-out infinite;" viewBox="0 0 120 120" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="60" cy="57" r="50" stroke="#F3D4DE" stroke-width="4" opacity="0.6"/><path d="M60 86 C45 74 34 60 34 45 C34 35 43 30 50 30 C55 30 59 32 60 36 C61 32 65 30 70 30 C77 30 86 35 86 45 C86 60 75 74 60 86 Z" stroke="#D8A7B1" stroke-width="5"/></svg>
         <h2 style="margin:12px 0 6px;">欢迎使用「她愈」</h2>
         <p style="color:var(--gray);font-size:14px;">先完善健康档案，我们为您生成个性化的风险分层与管理方案。</p>
         <button class="btn primary" onclick="showPage('profile')">去填写健康档案</button>
-      </div>`;
+      </div>
+      ${articlesHTML()}`;
     return;
   }
   const rec = db.record;
@@ -615,7 +626,8 @@ function renderHome(){
       <p class="hint">* 本方案为通用健康管理建议，具体请遵医嘱。</p>
     </div>
     ${remHtml}
-    ${hisHtml}`;
+    ${hisHtml}
+    ${articlesHTML()}`;
 }
 
 /* ============ 渲染：记录 ============ */
@@ -911,25 +923,6 @@ function saveRecord(){
   showPage('home');
 }
 
-/* ============ 渲染：科普 ============ */
-function renderArticleList(){
-  const el = document.getElementById('page-article');
-  el.innerHTML = ARTICLES.map(a=>`
-    <div class="article" onclick="renderArticle(${a.id})">
-      <div class="t">${a.title}</div>
-      <div class="m">${a.content[0].slice(0,50)}…</div>
-    </div>`).join('');
-}
-function renderArticle(id){
-  const a = ARTICLES.find(x=>x.id===id);
-  document.getElementById('page-article').innerHTML = `
-    <div class="card article-content">
-      <h2>${a.title}</h2>
-      ${a.content.map(p=>`<p>${p}</p>`).join('')}
-      <button class="btn ghost" onclick="renderArticleList()">← 返回列表</button>
-    </div>`;
-}
-
 /* ============ 渲染：问答（RAG + DeepSeek） ============ */
 function renderQA(){
   const el = document.getElementById('page-qa');
@@ -994,7 +987,7 @@ function fallbackQA(q){
   const m = matchQA(q);
   const aiText = m
     ? m.a + '\n\n（AI 未接入，返回预置答案）'
-    : 'AI 服务暂未接入：需在 Netlify 配置 DEEPSEEK_API_KEY 并部署函数后才能使用。当前可先看下方「常见问题」，或到「资料」页添加资料后重试。';
+    : 'AI 服务暂未接入：需在 Netlify 配置 DEEPSEEK_API_KEY 并部署函数后才能使用。当前可先看下方「常见问题」，或在后台（医生端）添加资料后重试。';
   res.innerHTML = `<div class="bubble-row"><div class="bubble user">${escapeHtml(q)}</div><div class="bubble ai">${formatAnswer(aiText)}</div><p class="hint" style="margin:4px 2px 0;font-size:11px;">* AI 科普参考，不替代医师面诊，异常请就医</p></div>`;
 }
 
@@ -1041,15 +1034,14 @@ function retrieveContext(question, topN){
   return scored.filter(c=>c.score>0).slice(0, topN||3);
 }
 
-/* ============ 渲染：资料库 ============ */
-function renderMaterial(){
-  const el = document.getElementById('page-material');
+/* ============ 后台：资料管理 ============ */
+function renderDoctorMaterials(){
   const mats = arr('materials');
-  const list = mats.map((m,i)=>`<div class="mat-item"><span class="t">${escapeHtml(m.title)}</span><span class="meta">${(m.content||'').length} 字</span><button class="btn mini" onclick="delMaterial(${i})">删除</button></div>`).join('') || '<p class="empty">还没有资料，添加后 AI 问答会优先参考你的资料回答</p>';
-  el.innerHTML = `
+  const list = mats.map((m,i)=>`<div class="mat-item"><span class="t">${escapeHtml(m.title)}</span><span class="meta">${(m.content||'').length} 字</span><button class="btn mini" onclick="delMaterial(${i})">删除</button></div>`).join('') || '<p class="empty">暂无资料</p>';
+  document.getElementById('page-doctor').innerHTML = `
+    <div class="doctor-top"><span class="t">${ico('book')}资料管理</span><button onclick="renderDoctorDashboard()">← 返回</button></div>
     <div class="card">
-      <h2>${ico('book')}我的资料库</h2>
-      <p class="hint">把医学资料（指南、论文、笔记）粘贴到这里，AI 问答会优先基于这些资料回答。</p>
+      <p class="hint">在后台喂入医学资料（指南、论文、笔记），AI 问答会优先基于这些资料回答。</p>
       <label class="f">资料标题</label>
       <input type="text" id="mat-title" placeholder="如：PCOS 诊疗指南要点">
       <label class="f">资料内容</label>
@@ -1063,13 +1055,13 @@ function addMaterial(){
   const c = document.getElementById('mat-content').value.trim();
   if(!t || !c){ alert('请填写标题和内容'); return; }
   arr('materials').push({title:t, content:c});
-  save(); renderMaterial();
+  save(); renderDoctorMaterials();
 }
 function delMaterial(i){
   const list = arr('materials');
   list.splice(i,1);
   db.materials = list;
-  save(); renderMaterial();
+  save(); renderDoctorMaterials();
 }
 
 /* ============ 医生端 ============ */
@@ -1120,7 +1112,8 @@ function renderDoctorDashboard(){
       <div class="stat"><div class="n">${high}</div><div class="l">建议就医</div></div>
       <div class="stat"><div class="n">${mid}</div><div class="l">持续监测</div></div>
     </div>
-    <div class="card"><h2>患者列表</h2>${list}</div>`;
+    <div class="card"><h2>患者列表</h2>${list}</div>
+    <div class="card"><h2>${ico('book')}资料管理</h2><p class="hint">在后台喂入医学资料，AI 问答将基于这些资料回答</p><button class="btn ghost" onclick="renderDoctorMaterials()">管理资料</button></div>`;
 }
 function renderDoctorPatient(id){
   const p = DOCTOR_PATIENTS.find(x=>x.id===id);
@@ -1154,11 +1147,7 @@ function enterTrial(){
   document.getElementById('page-landing').classList.add('hidden');
   document.querySelector('.topbar').classList.remove('hidden');
   document.querySelector('.nav').classList.remove('hidden');
-  if(!db.consented){
-    document.getElementById('consent-modal').classList.remove('hidden');
-  }else{
-    showPage('home');
-  }
+  showPage('home');
 }
 function boot(){ showLanding(); }
 boot();
