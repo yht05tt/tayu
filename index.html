@@ -366,12 +366,36 @@ textarea:focus{border-color:var(--primary);}
   </div>
 </div>
 
+<!-- 登录/注册弹窗 -->
+<div id="login-modal" class="modal-mask hidden">
+  <div class="modal">
+    <h3>登录 / 注册</h3>
+    <p style="font-size:13px;">输入姓名和密码。首次使用会自动注册为患者，档案与记录将同步到云端。</p>
+    <label class="f">姓名</label>
+    <input type="text" id="login-name" placeholder="你的姓名 / 昵称">
+    <label class="f">密码</label>
+    <input type="password" id="login-pwd" placeholder="设置 / 输入密码">
+    <button class="btn primary" onclick="doLogin()">登录 / 注册</button>
+    <button class="btn ghost" onclick="cancelLogin()">暂不登录（本地试用）</button>
+  </div>
+</div>
+
 <script>
 /* ============ 数据存储 ============ */
 const KEY = 'sheyu_v2';
 let db = load();
+let currentUser = null;
 function load(){ try{ return JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ return {}; } }
-function save(){ localStorage.setItem(KEY, JSON.stringify(db)); }
+function save(){
+  localStorage.setItem(KEY, JSON.stringify(db));
+  if(currentUser && currentUser.id){
+    fetch('/api/backend', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({action:'saveUserData', patientId: currentUser.id, data: db})
+    }).catch(()=>{});
+  }
+}
 function arr(k){ db[k] = db[k] || []; return db[k]; }
 
 const ICONS = {
@@ -1251,6 +1275,29 @@ function demoViewPatients(){
   });
 }
 
+/* ============ 用户登录 / 注册 ============ */
+async function doLogin(){
+  const name = document.getElementById('login-name').value.trim();
+  const pwd = document.getElementById('login-pwd').value;
+  if(!name || !pwd){ alert('请填写姓名和密码'); return; }
+  let r = await callBackend('login', {name, password: pwd});
+  if(!r.ok){
+    r = await callBackend('register', {name, role:'patient', password: pwd});
+    if(!r.ok){ alert(r.error || '登录失败'); return; }
+  }
+  currentUser = r.user;
+  const d = await callBackend('getUserData', {patientId: r.user.id});
+  if(d.ok && d.data && Object.keys(d.data).length){
+    db = d.data;
+    save();
+  }
+  document.getElementById('login-modal').classList.add('hidden');
+  renderHome();
+}
+function cancelLogin(){
+  document.getElementById('login-modal').classList.add('hidden');
+}
+
 /* ============ 启动 ============ */
 function showLanding(){
   document.querySelector('.topbar').classList.add('hidden');
@@ -1265,6 +1312,9 @@ function enterTrial(){
   document.querySelector('.topbar').classList.remove('hidden');
   document.querySelector('.nav').classList.remove('hidden');
   showPage('home');
+  if(!currentUser){
+    document.getElementById('login-modal').classList.remove('hidden');
+  }
 }
 function boot(){ showLanding(); }
 boot();

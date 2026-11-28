@@ -87,16 +87,16 @@ export const handler = async (event) => {
       if (!doctorId) return fail("缺少医生ID");
       const users = await read("users");
       const bindings = await read("bindings");
-      const records = await read("records");
+      const userData = await read("userData");
       // 只取「绑定到当前医生」的患者
       const myBindings = bindings.filter((b) => b.doctorId === doctorId);
       const patients = myBindings.map((b) => {
         const p = users.find((u) => u.id === b.patientId);
-        const recs = records.filter((r) => r.patientId === b.patientId);
+        const ud = userData.find((x) => x.patientId === b.patientId);
         return {
           patientId: b.patientId,
           name: p ? p.name : "未知患者",
-          records: recs.map((r) => r.data),
+          data: ud ? ud.data : {},
           boundAt: b.createdAt,
         };
       });
@@ -108,6 +108,27 @@ export const handler = async (event) => {
       const patientId = String(body.patientId || "");
       const records = await read("records");
       return ok({ records: records.filter((r) => r.patientId === patientId).map((r) => r.data) });
+    }
+
+    // ---------- 保存用户完整数据（档案/经期/体重/症状/提醒/历史等） ----------
+    if (action === "saveUserData") {
+      const patientId = String(body.patientId || "");
+      const data = body.data || {};
+      if (!patientId) return fail("缺少患者ID");
+      const userData = await read("userData");
+      const idx = userData.findIndex((x) => x.patientId === patientId);
+      if (idx >= 0) userData[idx].data = data;
+      else userData.push({ patientId, data });
+      await write("userData", userData);
+      return ok({});
+    }
+
+    // ---------- 读取用户完整数据 ----------
+    if (action === "getUserData") {
+      const patientId = String(body.patientId || "");
+      const userData = await read("userData");
+      const item = userData.find((x) => x.patientId === patientId);
+      return ok({ data: item ? item.data : {} });
     }
 
     return fail("未知 action");
