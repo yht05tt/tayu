@@ -322,6 +322,7 @@ textarea:focus{border-color:var(--primary);}
       </div>
     </div>
     <div class="doctor-entry" onclick="openDoctor()"><svg class="h-ico" style="width:15px;height:15px;vertical-align:-2px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v3a5 5 0 0010 0V2"/><path d="M4 2H2v3a2 2 0 002 2h1"/><path d="M14 2h2v3a2 2 0 01-2 2h-1"/><path d="M9 12v3a4 4 0 008 0v-3"/></svg>医生端演示入口 →</div>
+    <div class="doctor-entry" onclick="openDemo()"><svg class="h-ico" style="width:15px;height:15px;vertical-align:-2px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>医患绑定闭环演示 →</div>
     <p class="land-foot">本工具仅为健康科普辅助工具，不能替代线下医师面诊，存在异常请及时就医</p>
   </section>
   <!-- 首页 -->
@@ -339,6 +340,8 @@ textarea:focus{border-color:var(--primary);}
   <section id="page-qa" class="hidden"></section>
   <!-- 医生端 -->
   <section id="page-doctor" class="hidden"></section>
+  <!-- 医患绑定演示 -->
+  <section id="page-demo" class="hidden"></section>
 </main>
 
 <!-- 底部导航 -->
@@ -1157,11 +1160,104 @@ function renderDoctorPatient(id){
     </div>`;
 }
 
+/* ============ 医患绑定闭环演示 ============ */
+const demoState = { patientId:'', doctorId:'', inviteCode:'' };
+function openDemo(){
+  document.getElementById('page-landing').classList.add('hidden');
+  document.querySelector('.topbar').classList.add('hidden');
+  document.querySelector('.nav').classList.add('hidden');
+  PAGES.forEach(p=>{ document.getElementById('page-'+p).classList.add('hidden'); });
+  document.getElementById('page-doctor').classList.add('hidden');
+  document.getElementById('page-demo').classList.remove('hidden');
+  renderDemo();
+}
+function closeDemo(){
+  document.getElementById('page-demo').classList.add('hidden');
+  showLanding();
+}
+async function callBackend(action, payload){
+  const r = await fetch('/api/backend', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({action, ...payload})
+  });
+  return r.json();
+}
+function renderDemo(){
+  document.getElementById('page-demo').innerHTML = `
+    <div class="doctor-top"><span class="t">🔗 医患绑定闭环演示</span><button onclick="closeDemo()">← 返回</button></div>
+    <div class="card"><p class="hint">演示真实后端：注册 → 绑定 → 医生只看自己的患者。数据存 Netlify Blobs，跨设备共享。</p></div>
+    <div class="card">
+      <h2>① 注册患者</h2>
+      <div class="row2"><input id="p-name" placeholder="患者姓名"><input id="p-pwd" type="password" placeholder="密码"></div>
+      <button class="btn primary" onclick="demoRegisterPatient()">注册患者</button>
+      <p class="hint" id="p-result"></p>
+    </div>
+    <div class="card">
+      <h2>② 注册医生</h2>
+      <div class="row2"><input id="d-name" placeholder="医生姓名"><input id="d-pwd" type="password" placeholder="密码"></div>
+      <button class="btn primary" onclick="demoRegisterDoctor()">注册医生</button>
+      <p class="hint" id="d-result"></p>
+    </div>
+    <div class="card">
+      <h2>③ 患者绑定医生</h2>
+      <input id="bind-pid" placeholder="患者ID（注册后自动填入）">
+      <input id="bind-code" style="margin-top:8px;" placeholder="医生邀请码（注册后自动填入）">
+      <button class="btn primary" onclick="demoBind()">绑定</button>
+      <p class="hint" id="bind-result"></p>
+    </div>
+    <div class="card">
+      <h2>④ 医生查看自己的患者</h2>
+      <input id="doc-id" placeholder="医生ID（注册后自动填入）">
+      <button class="btn primary" onclick="demoViewPatients()">查看我的患者</button>
+      <div id="doc-result"></div>
+    </div>`;
+}
+function demoRegisterPatient(){
+  callBackend('register', {name: document.getElementById('p-name').value, role:'patient', password: document.getElementById('p-pwd').value}).then(d=>{
+    const el = document.getElementById('p-result');
+    if(d.ok){
+      demoState.patientId = d.user.id;
+      document.getElementById('bind-pid').value = d.user.id;
+      el.innerHTML = '✅ 患者已注册，ID 已自动填入 ③';
+    } else { el.innerHTML = '❌ ' + (d.error||'失败'); }
+  });
+}
+function demoRegisterDoctor(){
+  callBackend('register', {name: document.getElementById('d-name').value, role:'doctor', password: document.getElementById('d-pwd').value}).then(d=>{
+    const el = document.getElementById('d-result');
+    if(d.ok){
+      demoState.doctorId = d.user.id;
+      demoState.inviteCode = d.user.inviteCode;
+      document.getElementById('bind-code').value = d.user.inviteCode;
+      document.getElementById('doc-id').value = d.user.id;
+      el.innerHTML = '✅ 医生已注册，邀请码：' + d.user.inviteCode + '（已自动填入 ③④）';
+    } else { el.innerHTML = '❌ ' + (d.error||'失败'); }
+  });
+}
+function demoBind(){
+  callBackend('bind', {patientId: document.getElementById('bind-pid').value, inviteCode: document.getElementById('bind-code').value}).then(d=>{
+    const el = document.getElementById('bind-result');
+    if(d.ok){ el.innerHTML = '✅ 已绑定到医生：' + d.doctorName; }
+    else { el.innerHTML = '❌ ' + (d.error||'失败'); }
+  });
+}
+function demoViewPatients(){
+  callBackend('getMyPatients', {doctorId: document.getElementById('doc-id').value}).then(d=>{
+    const el = document.getElementById('doc-result');
+    if(!d.ok){ el.innerHTML = '<p class="hint">❌ ' + (d.error||'失败') + '</p>'; return; }
+    if(!d.patients.length){ el.innerHTML = '<p class="empty">暂无绑定到你的患者（换个医生ID试试，验证权限隔离）</p>'; return; }
+    el.innerHTML = d.patients.map(p=>`<div class="mat-item"><span class="t">${escapeHtml(p.name)}</span><span class="meta">记录 ${p.records.length} 条</span></div>`).join('');
+  });
+}
+
 /* ============ 启动 ============ */
 function showLanding(){
   document.querySelector('.topbar').classList.add('hidden');
   document.querySelector('.nav').classList.add('hidden');
   PAGES.forEach(p=>{ document.getElementById('page-'+p).classList.add('hidden'); });
+  document.getElementById('page-doctor').classList.add('hidden');
+  document.getElementById('page-demo').classList.add('hidden');
   document.getElementById('page-landing').classList.remove('hidden');
 }
 function enterTrial(){
