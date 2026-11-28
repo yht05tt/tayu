@@ -6,22 +6,24 @@
 <title>她愈 · PCOS 健康管理</title>
 <style>
 :root{
-  --primary:#c5738d;
-  --primary-deep:#b05f7a;
-  --primary-light:#fbe9ef;
-  --dark:#6b4a57;
-  --gray:#9a8d92;
-  --bg:#faf1ee;
-  --card:#fffdf9;
-  --danger:#c05e6e;
+  --primary:#D8A7B1;
+  --primary-deep:#BC7F8E;
+  --primary-light:#f4e7ea;
+  --mint:#B8D8D8;
+  --mint-light:#eaf3f2;
+  --dark:#333333;
+  --gray:#707070;
+  --bg:#FAF7F8;
+  --card:#ffffff;
+  --danger:#c07a86;
   --warn:#b98b4a;
   --safe:#6f967c;
-  --line:#f3e3e8;
+  --line:#eee4e7;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 body{
   font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
-  background:var(--bg);color:#4a3f44;font-size:15px;line-height:1.7;padding-bottom:76px;
+  background:var(--bg);color:#333333;font-size:15px;line-height:1.7;padding-bottom:76px;
 }
 .hidden{display:none !important;}
 
@@ -33,7 +35,7 @@ body{
 /* 卡片 */
 .card{background:var(--card);border-radius:18px;margin:14px 16px;padding:18px;box-shadow:0 4px 16px rgba(197,115,141,.08);border:1px solid #f7ecee;}
 .card h2{font-size:16px;color:var(--dark);margin-bottom:12px;font-weight:600;position:relative;padding-bottom:9px;}
-.card h2::after{content:"";position:absolute;left:0;bottom:0;width:26px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--primary),#e8b3c3);}
+.card h2::after{content:"";position:absolute;left:0;bottom:0;width:26px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--primary),var(--mint));}
 .card h3{font-size:14.5px;color:var(--dark);margin:16px 0 8px;font-weight:600;}
 
 /* 风险结果 */
@@ -144,12 +146,12 @@ textarea:focus{border-color:var(--primary);}
   linear-gradient(180deg,#faf1ee 0%,#fffdf9 100%);padding-bottom:40px;}
 .land-nav{display:flex;align-items:center;justify-content:space-between;max-width:1120px;margin:0 auto;padding:18px 22px;}
 .land-brand{display:flex;align-items:center;gap:9px;font-weight:700;color:var(--dark);font-size:18px;}
-.land-brand .dot{width:32px;height:32px;border-radius:11px;background:linear-gradient(135deg,var(--primary-deep),#e8b3c3);display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 4px 12px rgba(176,95,122,.25);}
+.land-brand .dot{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--primary-deep),var(--primary));display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(188,127,142,.25);flex-shrink:0;}
 .land-nav .enter{background:linear-gradient(135deg,var(--primary-deep),var(--primary));color:#fff;border:none;border-radius:12px;padding:10px 20px;font-size:13.5px;font-weight:600;cursor:pointer;box-shadow:0 4px 12px rgba(176,95,122,.22);}
 .hero-wrap{max-width:1120px;margin:0 auto;padding:20px 22px 6px;display:grid;grid-template-columns:1.06fr .94fr;gap:28px;align-items:center;}
 .hero-badge{display:inline-block;background:#fffdf9;color:var(--primary);font-size:12px;padding:6px 14px;border-radius:20px;box-shadow:0 3px 10px rgba(197,115,141,.14);margin-bottom:16px;}
 .hero-title{font-size:46px;line-height:1.18;font-weight:800;color:var(--dark);letter-spacing:1px;}
-.hero-title .grad{background:linear-gradient(90deg,var(--primary-deep),#e099b0);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.hero-title .grad{background:linear-gradient(90deg,var(--primary-deep),var(--primary));-webkit-background-clip:text;background-clip:text;color:transparent;}
 .hero-sub{font-size:15px;color:var(--gray);margin:16px 0 22px;line-height:1.9;max-width:460px;}
 .hero-btns{display:flex;gap:12px;flex-wrap:wrap;}
 .hero-btns .btn{width:auto;margin:0;padding:13px 28px;font-size:15px;}
@@ -190,6 +192,48 @@ textarea:focus{border-color:var(--primary);}
 }
 .nav button .ico{display:block;font-size:19px;margin-bottom:1px;}
 .nav button.active{color:var(--primary);font-weight:600;}
+
+/* 动效 */
+@keyframes fadeInUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+.hero-text > *{animation:fadeInUp .6s ease both;}
+.hero-text > *:nth-child(2){animation-delay:.08s;}
+.hero-text > *:nth-child(3){animation-delay:.16s;}
+.hero-text > *:nth-child(4){animation-delay:.24s;}
+.land-feat{transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease;}
+.land-feat:hover{transform:translateY(-4px);border-color:var(--primary);box-shadow:0 10px 24px rgba(188,127,142,.16);}
+
+/* 对话气泡 */
+.bubble-row{display:flex;flex-direction:column;gap:10px;margin-top:12px;}
+.bubble{max-width:88%;padding:11px 14px;border-radius:16px;font-size:14px;line-height:1.7;white-space:pre-wrap;word-break:break-word;}
+.bubble.user{align-self:flex-end;background:var(--mint-light);color:#333;border-bottom-right-radius:6px;}
+.bubble.ai{align-self:flex-start;background:var(--card);border:1px solid var(--line);color:#333;border-bottom-left-radius:6px;}
+.bubble.ai b{color:var(--primary-deep);}
+
+/* 进度条 */
+.progress-wrap{margin-bottom:6px;}
+.progress-label{display:flex;justify-content:space-between;font-size:12px;color:var(--gray);margin-bottom:6px;}
+.progress-track{height:8px;background:var(--primary-light);border-radius:10px;overflow:hidden;}
+.progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--primary-deep),var(--primary));border-radius:10px;transition:width .3s ease;}
+
+/* 快捷提问 */
+.quick-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.quick-tag{background:var(--card);border:1px solid var(--line);color:var(--dark);border-radius:20px;padding:6px 13px;font-size:12.5px;cursor:pointer;}
+.quick-tag:hover{border-color:var(--primary);color:var(--primary-deep);}
+
+/* 关于我们 */
+.about-sec{max-width:1120px;margin:12px auto 0;padding:0 22px;}
+.about-title{font-size:18px;font-weight:700;color:var(--dark);text-align:center;margin:8px 0 14px;}
+.about-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.about-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;}
+.about-card h3{font-size:14.5px;color:var(--dark);margin-bottom:8px;}
+.about-card p{font-size:12.5px;color:var(--gray);line-height:1.7;}
+
+/* 移动端触控优化 */
+@media (max-width:760px){
+  .btn{padding:15px;}
+  input,select,textarea{font-size:16px;}
+  .about-grid{grid-template-columns:1fr;}
+}
 </style>
 </head>
 <body>
@@ -201,23 +245,23 @@ textarea:focus{border-color:var(--primary);}
 </div>
 
 <!-- 免责声明（底部常驻） -->
-<div class="disclaimer">⚠️ 本工具仅提供健康管理参考，不构成诊断或治疗建议，如有不适请线下就医</div>
+<div class="disclaimer">本工具仅为健康科普辅助工具，不能替代线下医师面诊，存在异常请及时就医</div>
 
 <!-- 页面容器 -->
 <main>
   <!-- 介绍页 -->
   <section id="page-landing">
     <div class="land-nav">
-      <div class="land-brand"><span class="dot">🌸</span>她愈</div>
-      <button class="enter" onclick="enterTrial()">进入试用</button>
+      <div class="land-brand"><span class="dot"></span><span>她愈</span></div>
+      <button class="enter" onclick="enterTrial()">开始评估</button>
     </div>
     <div class="hero-wrap">
       <div class="hero-text">
         <span class="hero-badge">多囊卵巢综合征 · 全周期健康管理</span>
         <h1 class="hero-title">她的健康<br><span class="grad">专属小岛</span></h1>
-        <p class="hero-sub">面向 PCOS 女性的一站式健康管理：记录月经与症状、AI 风险分层、个性化饮食运动方案、权威科普问答，做自己健康的第一责任人。</p>
+        <p class="hero-sub">别让多囊定义你。记录每一次身体的变化，科学评估、温柔管理，做自己健康的第一责任人。</p>
         <div class="hero-btns">
-          <button class="btn primary" onclick="enterTrial()">进入试用</button>
+          <button class="btn primary" onclick="enterTrial()">开始评估</button>
           <button class="btn ghost" onclick="document.getElementById('land-feats').scrollIntoView({behavior:'smooth',block:'start'})">查看功能</button>
         </div>
       </div>
@@ -237,7 +281,15 @@ textarea:focus{border-color:var(--primary);}
       <div class="land-feat"><span class="ic">⏰</span><b>复诊提醒</b><p>复查、复诊倒计时，不错过关键节点</p></div>
       <div class="land-feat"><span class="ic">💬</span><b>健康问答</b><p>PCOS 常见问题随时查，科普不迷路</p></div>
     </div>
-    <p class="land-foot">* 本平台为健康管理工具，不构成诊断与治疗建议，如有不适请线下就医</p>
+    <div class="about-sec">
+      <div class="about-title">关于我们</div>
+      <div class="about-grid">
+        <div class="about-card"><h3>项目背景</h3><p>「她愈」是一款面向多囊卵巢综合征（PCOS）女性的健康管理平台，由医学背景团队发起，希望让 PCOS 的长期管理更科学、更可及、更有温度。</p></div>
+        <div class="about-card"><h3>医学依据</h3><p>平台的风险评估参考《多囊卵巢综合征中国诊疗指南》及国际鹿特丹标准，科普与问答内容由医学团队编审，仅作健康科普，不替代诊疗。</p></div>
+        <div class="about-card"><h3>团队介绍</h3><p>创始人毕业于基础医学专业，负责医学规则与内容；技术合伙人负责产品研发；并邀请妇产科、内分泌科医生担任医学顾问。</p></div>
+      </div>
+    </div>
+    <p class="land-foot">本工具仅为健康科普辅助工具，不能替代线下医师面诊，存在异常请及时就医</p>
   </section>
   <!-- 首页 -->
   <section id="page-home" class="hidden"></section>
@@ -356,9 +408,9 @@ function calcRisk(rec){
 }
 
 const RISK_META = {
-  high:{cls:'risk-high', level:'高风险', advice:'建议尽快到内分泌科/妇科就诊，进行系统评估。'},
-  mid:{cls:'risk-mid', level:'中风险', advice:'建议定期随访，坚持生活方式干预，必要时就医。'},
-  low:{cls:'risk-low', level:'低风险 / 观察', advice:'建议保持健康生活方式，持续观察，定期体检。'},
+  high:{cls:'risk-high', level:'建议线下就医', advice:'综合评估显示需要进一步专业评估，建议尽快到内分泌科或妇科就诊。'},
+  mid:{cls:'risk-mid', level:'建议持续监测', advice:'建议持续监测，坚持生活方式干预，定期随访复查。'},
+  low:{cls:'risk-low', level:'低风险', advice:'整体情况平稳，建议保持健康生活方式，定期体检。'},
 };
 const METAB_META = {none:'未见明显代谢异常', light:'轻度代谢异常', severe:'明显代谢异常'};
 const LEVEL_TXT = {none:'无', light:'轻', mid:'中', heavy:'重'};
@@ -688,6 +740,10 @@ function renderRecord(){
     <div class="card">
       <h2>健康档案</h2>
       <p class="hint">数据仅保存在本机浏览器，不会上传。请如实填写。</p>
+      <div class="progress-wrap">
+        <div class="progress-label"><span>填写进度</span><span id="progress-pct">0%</span></div>
+        <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      </div>
 
       <h3>基本信息</h3>
       <label class="f">年龄（岁）</label>
@@ -751,8 +807,23 @@ function renderRecord(){
 
       <button class="btn primary" onclick="saveRecord()">保存并评估</button>
     </div>`;
+  el.querySelectorAll('input,select').forEach(n=>n.addEventListener('input', updateProgress));
+  el.querySelectorAll('input,select').forEach(n=>n.addEventListener('change', updateProgress));
+  updateProgress();
 }
 
+function updateProgress(){
+  const keys = ['f-age','f-height','f-weight','f-waist','f-period','f-acne','f-hairLoss'];
+  let filled = 0;
+  keys.forEach(id => { const e = document.getElementById(id); if(e && e.value) filled++; });
+  const hir = document.querySelector('input[name="hirsutism"]:checked');
+  if(hir) filled++;
+  const pct = Math.round(filled / (keys.length + 1) * 100);
+  const fill = document.getElementById('progress-fill');
+  const label = document.getElementById('progress-pct');
+  if(fill) fill.style.width = pct + '%';
+  if(label) label.textContent = pct + '%';
+}
 function saveRecord(){
   const height = parseFloat(document.getElementById('f-height').value);
   const weight = parseFloat(document.getElementById('f-weight').value);
@@ -809,6 +880,12 @@ function renderQA(){
         <input type="text" id="qa-text" placeholder="输入你的问题…" onkeydown="if(event.key==='Enter')ask()">
         <button class="btn primary" onclick="ask()">提问</button>
       </div>
+      <div class="quick-row">
+        <button class="quick-tag" onclick="quickAsk('多囊应该怎么吃')">多囊饮食</button>
+        <button class="quick-tag" onclick="quickAsk('多囊适合什么运动')">运动方案</button>
+        <button class="quick-tag" onclick="quickAsk('月经推迟怎么办')">月经推迟</button>
+        <button class="quick-tag" onclick="quickAsk('皮肤长痘出油怎么管理')">皮肤管理</button>
+      </div>
     </div>
     <div id="qa-result"></div>
     <div class="card"><h2>常见问题</h2>${QA.slice(0,6).map(i=>`<div class="qa-item"><div class="q">${i.q}</div><div class="a">${i.a}</div></div>`).join('')}</div>`;
@@ -819,11 +896,11 @@ async function ask(){
   const res = document.getElementById('qa-result');
   const q = input.value.trim();
   if(!q) return;
-  res.innerHTML = `<div class="qa-answer"><div class="q" style="font-size:13px;color:var(--gray);">你问：${escapeHtml(q)}</div><div class="qa-loading">⏳ AI 正在思考…</div></div>`;
+  res.innerHTML = `<div class="bubble-row"><div class="bubble user">${escapeHtml(q)}</div><div class="bubble ai">⏳ AI 正在思考…</div></div>`;
   input.value = '';
 
   const chunks = retrieveContext(q, 3);
-  const system = '你是「她愈」女性健康平台的科普助手。请优先依据用户提供的参考资料回答；资料中没有的内容，可给通用科普。要求：不做诊断、不开药方、不给出确定性医疗结论，必要时建议线下就医。回答用中文，简洁清晰。';
+  const system = '你是「她愈」女性健康平台的科普助手。请优先依据用户提供的参考资料回答；资料中没有的内容，可给通用科普。要求：不做诊断、不开药方、不给出确定性医疗结论，必要时建议线下就医。回答用中文，简洁清晰、分点；重点内容用 ** ** 包裹以加粗显示。';
   const userMsg = chunks.length
     ? '参考资料：\n' + chunks.map((c,i)=>`【${i+1}】${c.text}`).join('\n\n') + '\n\n用户问题：' + q
     : '用户问题：' + q;
@@ -847,19 +924,30 @@ function showAIAnswer(q, answer, chunks){
   const src = (chunks && chunks.length)
     ? `<div class="qa-src">📎 参考了你的资料：${chunks.map(c=>escapeHtml(c.title)).join('、')}</div>`
     : '';
-  res.innerHTML = `<div class="qa-answer"><div class="q" style="font-size:13px;color:var(--gray);">你问：${escapeHtml(q)}</div><div class="a" style="margin-top:8px;white-space:pre-wrap;">${escapeHtml(answer)}</div>${src}<p class="hint" style="margin-top:8px;">* 以上为 AI 科普参考，不构成诊断与治疗建议，请遵医嘱。</p></div>`;
+  res.innerHTML = `<div class="bubble-row"><div class="bubble user">${escapeHtml(q)}</div><div class="bubble ai">${formatAnswer(answer)}${src}</div><p class="hint" style="margin:4px 2px 0;font-size:11px;">* AI 科普参考，不替代医师面诊，异常请就医</p></div>`;
 }
 
 function fallbackQA(q){
   const res = document.getElementById('qa-result');
   const m = matchQA(q);
-  if(m){
-    res.innerHTML = `<div class="qa-answer"><div class="q" style="font-size:13px;color:var(--gray);">你问：${escapeHtml(q)}</div><div class="a" style="margin-top:8px;">${m.a}</div><p class="hint" style="margin-top:8px;">（AI 未接入，返回预置答案）* 科普参考，不构成诊断与治疗建议。</p></div>`;
-  } else {
-    res.innerHTML = `<div class="qa-answer"><div class="a">AI 服务暂未接入：需在 Netlify 配置 DEEPSEEK_API_KEY 并部署函数后才能使用。当前可先看下方「常见问题」，或到「资料」页添加资料后重试。</div></div>`;
-  }
+  const aiText = m
+    ? m.a + '\n\n（AI 未接入，返回预置答案）'
+    : 'AI 服务暂未接入：需在 Netlify 配置 DEEPSEEK_API_KEY 并部署函数后才能使用。当前可先看下方「常见问题」，或到「资料」页添加资料后重试。';
+  res.innerHTML = `<div class="bubble-row"><div class="bubble user">${escapeHtml(q)}</div><div class="bubble ai">${formatAnswer(aiText)}</div><p class="hint" style="margin:4px 2px 0;font-size:11px;">* AI 科普参考，不替代医师面诊，异常请就医</p></div>`;
 }
 
+function quickAsk(q){
+  const input = document.getElementById('qa-text');
+  if(input){ input.value = q; }
+  ask();
+}
+function formatAnswer(text){
+  const html = String(text||'')
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>')
+    .replace(/\n+/g,'</p><p>');
+  return '<p>' + html + '</p>';
+}
 function escapeHtml(s){
   return String(s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
