@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>她愈 · PCOS 健康管理</title>
+<style>
+:root{
+  --primary:#c5738d;
+  --primary-deep:#b05f7a;
+  --primary-light:#fbe9ef;
+  --dark:#6b4a57;
+  --gray:#9a8d92;
+  --bg:#faf1ee;
+  --card:#fffdf9;
+  --danger:#c05e6e;
+  --warn:#b98b4a;
+  --safe:#6f967c;
+  --line:#f3e3e8;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:#4a3f44;font-size:15px;line-height:1.7;padding-bottom:76px;
+}
+.hidden{display:none !important;}
+
+/* 顶部 */
+.topbar{background:linear-gradient(135deg,var(--primary-deep),var(--primary));color:#fff;padding:16px 18px;position:sticky;top:0;z-index:10;}
+.topbar h1{font-size:19px;font-weight:600;}
+.topbar .sub{font-size:12px;opacity:.9;margin-top:2px;}
+
+/* 卡片 */
+.card{background:var(--card);border-radius:18px;margin:14px 16px;padding:18px;box-shadow:0 4px 16px rgba(197,115,141,.08);border:1px solid #f7ecee;}
+.card h2{font-size:16px;color:var(--dark);margin-bottom:12px;font-weight:600;position:relative;padding-bottom:9px;}
+.card h2::after{content:"";position:absolute;left:0;bottom:0;width:26px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--primary),#e8b3c3);}
+.card h3{font-size:14.5px;color:var(--dark);margin:16px 0 8px;font-weight:600;}
+
+/* 风险结果 */
+.risk-badge{text-align:center;padding:18px 10px;border-radius:14px;margin:6px 0 14px;}
+.risk-badge .level{font-size:26px;font-weight:700;letter-spacing:2px;}
+.risk-badge .desc{font-size:13px;margin-top:4px;opacity:.92;}
+.risk-high{background:#fbe6ea;color:var(--danger);}
+.risk-mid{background:#f8ecd8;color:var(--warn);}
+.risk-low{background:#e7f1ea;color:var(--safe);}
+
+/* 指标行 */
+.metrics{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0;}
+.metric{flex:1;min-width:90px;background:linear-gradient(180deg,#fdf6f3,#fbf0f0);border-radius:12px;padding:12px 10px;text-align:center;border:1px solid #f5e9e9;}
+.metric .num{font-size:18px;font-weight:700;color:var(--dark);}
+.metric .lbl{font-size:11.5px;color:var(--gray);}
+
+/* 表单 */
+label.f{display:block;font-size:13.5px;color:var(--dark);margin:12px 0 5px;font-weight:500;}
+input,select{
+  width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font-size:15px;
+  background:#fffdfb;color:#4a3f44;outline:none;
+}
+input:focus,select:focus{border-color:var(--primary);}
+.radio-row{display:flex;gap:8px;flex-wrap:wrap;}
+.radio-row label{
+  flex:1;min-width:72px;text-align:center;border:1px solid var(--line);border-radius:12px;
+  padding:9px 6px;font-size:13.5px;cursor:pointer;background:#fffdfb;
+}
+.radio-row input{display:none;}
+.radio-row input:checked + span{color:var(--primary);font-weight:600;}
+.radio-row label:has(input:checked){border-color:var(--primary);background:var(--primary-light);}
+.hint{font-size:12px;color:var(--gray);margin-top:4px;}
+.row2{display:flex;gap:10px;}
+.row2 > *{flex:1;}
+.sym-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.sym-tag{background:var(--primary-light);color:var(--primary);border:1px solid #f3d3df;border-radius:20px;padding:5px 12px;font-size:12.5px;cursor:pointer;line-height:1.4;}
+.sym-tag:active{background:#f7d6e0;}
+
+/* 按钮 */
+.btn{
+  display:block;width:100%;padding:14px;border:none;border-radius:16px;font-size:16px;
+  font-weight:600;cursor:pointer;text-align:center;margin-top:14px;
+}
+.btn.primary{background:linear-gradient(135deg,var(--primary-deep),var(--primary));color:#fff;box-shadow:0 6px 16px rgba(176,95,122,.24);}
+.btn.primary:active{opacity:.88;}
+.btn.ghost{background:var(--primary-light);color:var(--primary);}
+.btn.small{padding:9px 16px;font-size:13.5px;width:auto;display:inline-block;margin:6px 6px 0 0;}
+.btn.mini{padding:8px 14px;font-size:13px;width:auto;display:inline-block;margin:0;border-radius:12px;}
+
+/* 方案 */
+.plan-item{border-left:3px solid var(--primary);padding:10px 14px;margin:12px 0;background:linear-gradient(180deg,#fffdf9,#fdf3f4);border-radius:0 14px 14px 0;}
+.plan-item b{color:var(--dark);display:block;font-size:14px;}
+.plan-item span{font-size:13.5px;color:#5a4a50;}
+
+/* 记录列表 */
+.rec-row{display:flex;justify-content:space-between;align-items:center;padding:11px 2px;border-bottom:1px solid var(--line);font-size:13.5px;}
+.rec-row:last-child{border-bottom:none;}
+.rec-row .d{color:var(--dark);font-weight:500;}
+.rec-row .v{color:var(--gray);}
+.empty{color:var(--gray);font-size:13px;text-align:center;padding:12px 0;}
+
+/* 提醒 */
+.rem-item{display:flex;justify-content:space-between;align-items:center;padding:11px 2px;border-bottom:1px solid var(--line);font-size:13.5px;}
+.rem-item:last-child{border-bottom:none;}
+.rem-item .lbl{color:var(--dark);font-weight:500;}
+.count{font-size:12px;padding:2px 10px;border-radius:20px;}
+.count.soon{background:#f8ecd8;color:var(--warn);}
+.count.due{background:#fbe6ea;color:var(--danger);}
+.count.ok{background:var(--primary-light);color:var(--primary);}
+
+/* 科普文章 */
+.article{background:var(--card);border-radius:16px;padding:15px;margin:12px 16px;box-shadow:0 4px 14px rgba(197,115,141,.07);cursor:pointer;border:1px solid #f7ecee;}
+.article .t{font-size:15px;font-weight:600;color:var(--dark);}
+.article .m{font-size:12.5px;color:var(--gray);margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.article-content p{margin:12px 0;font-size:14.5px;color:#5a4a50;}
+
+/* 问答 */
+.qa-item{margin:12px 0;padding-bottom:12px;border-bottom:1px solid var(--line);}
+.qa-item .q{font-size:14px;font-weight:600;color:var(--dark);}
+.qa-item .q::before{content:"Q ";color:var(--primary);font-weight:700;}
+.qa-item .a{font-size:13.5px;color:#5a4a50;margin-top:5px;}
+.qa-item .a::before{content:"A ";color:var(--primary);font-weight:700;}
+.qa-input{display:flex;gap:8px;margin-top:10px;}
+.qa-input input{flex:1;}
+.qa-input .btn{width:auto;margin:0;padding:10px 18px;border-radius:12px;}
+.qa-answer{background:var(--primary-light);border-radius:14px;padding:14px;margin-top:12px;}
+.qa-answer .a{font-size:14px;color:#4a3f44;}
+textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font-size:14px;background:#fffdfb;color:#4a3f44;outline:none;font-family:inherit;line-height:1.6;resize:vertical;min-height:120px;}
+textarea:focus{border-color:var(--primary);}
+.mat-item{display:flex;justify-content:space-between;align-items:center;padding:11px 2px;border-bottom:1px solid var(--line);font-size:13.5px;gap:8px;}
+.mat-item:last-child{border-bottom:none;}
+.mat-item .t{color:var(--dark);font-weight:500;flex:1;}
+.mat-item .meta{color:var(--gray);font-size:12px;}
+.qa-loading{text-align:center;color:var(--gray);font-size:13px;padding:14px;}
+.qa-src{font-size:11.5px;color:var(--gray);margin-top:10px;border-top:1px dashed var(--line);padding-top:8px;}
+
+/* 弹窗 */
+.modal-mask{position:fixed;inset:0;background:rgba(90,60,70,.4);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;}
+.modal{background:#fffdf9;border-radius:20px;max-width:400px;width:100%;max-height:80vh;overflow:auto;padding:22px;}
+.modal h3{font-size:17px;color:var(--dark);margin-bottom:10px;}
+.modal p{font-size:13px;color:#5a4a50;margin:8px 0;}
+.modal .scroll{max-height:200px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12.5px;color:#6b5c62;}
+
+/* 介绍页（Hero 版） */
+#page-landing{min-height:100vh;background:
+  radial-gradient(900px 500px at 85% -10%, #fbe3e9 0%, rgba(251,227,233,0) 60%),
+  radial-gradient(800px 480px at -5% 15%, #fdf0f0 0%, rgba(253,240,240,0) 60%),
+  linear-gradient(180deg,#faf1ee 0%,#fffdf9 100%);padding-bottom:40px;}
+.land-nav{display:flex;align-items:center;justify-content:space-between;max-width:1120px;margin:0 auto;padding:18px 22px;}
+.land-brand{display:flex;align-items:center;gap:9px;font-weight:700;color:var(--dark);font-size:18px;}
+.land-brand .dot{width:32px;height:32px;border-radius:11px;background:linear-gradient(135deg,var(--primary-deep),#e8b3c3);display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 4px 12px rgba(176,95,122,.25);}
+.land-nav .enter{background:linear-gradient(135deg,var(--primary-deep),var(--primary));color:#fff;border:none;border-radius:12px;padding:10px 20px;font-size:13.5px;font-weight:600;cursor:pointer;box-shadow:0 4px 12px rgba(176,95,122,.22);}
+.hero-wrap{max-width:1120px;margin:0 auto;padding:20px 22px 6px;display:grid;grid-template-columns:1.06fr .94fr;gap:28px;align-items:center;}
+.hero-badge{display:inline-block;background:#fffdf9;color:var(--primary);font-size:12px;padding:6px 14px;border-radius:20px;box-shadow:0 3px 10px rgba(197,115,141,.14);margin-bottom:16px;}
+.hero-title{font-size:46px;line-height:1.18;font-weight:800;color:var(--dark);letter-spacing:1px;}
+.hero-title .grad{background:linear-gradient(90deg,var(--primary-deep),#e099b0);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.hero-sub{font-size:15px;color:var(--gray);margin:16px 0 22px;line-height:1.9;max-width:460px;}
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap;}
+.hero-btns .btn{width:auto;margin:0;padding:13px 28px;font-size:15px;}
+.hero-illust{position:relative;min-height:330px;display:flex;align-items:center;justify-content:center;}
+.illust-core{width:220px;height:220px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff0f3,#f7d6df 58%,#efbccc);display:flex;align-items:center;justify-content:center;font-size:88px;box-shadow:0 22px 50px rgba(197,115,141,.22);}
+.float{position:absolute;background:#fffdf9;border-radius:14px;padding:9px 15px;font-size:12.5px;color:var(--dark);box-shadow:0 8px 22px rgba(150,90,105,.14);white-space:nowrap;border:1px solid #f7ecee;}
+.float.f1{top:6%;left:0;}
+.float.f2{top:0;right:2%;}
+.float.f3{bottom:18%;left:-4%;}
+.float.f4{bottom:4%;right:-2%;}
+.land-feats{max-width:1120px;margin:18px auto 0;padding:0 22px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.land-feat{background:linear-gradient(160deg,#fffdf9 0%,#fcecf1 100%);border-radius:18px;padding:20px;box-shadow:0 6px 18px rgba(197,115,141,.1);border:1px solid #f8e7ec;}
+.land-feat .ic{font-size:22px;display:inline-block;}
+.land-feat b{display:block;color:var(--dark);margin:7px 0 3px;font-size:15px;}
+.land-feat p{font-size:12.5px;color:var(--gray);line-height:1.6;}
+.land-foot{text-align:center;font-size:11.5px;color:#a88390;padding:26px 22px 0;}
+@media (max-width:760px){
+  .hero-wrap{grid-template-columns:1fr;gap:8px;text-align:center;}
+  .hero-title{font-size:34px;}
+  .hero-sub{margin-left:auto;margin-right:auto;}
+  .hero-btns{justify-content:center;}
+  .hero-illust{min-height:250px;}
+  .illust-core{width:170px;height:170px;font-size:70px;}
+  .float{display:none;}
+  .land-feats{grid-template-columns:1fr;}
+}
+
+/* 免责声明 */
+.disclaimer{
+  position:fixed;bottom:0;left:0;right:0;background:#fdf3f2;color:#a88390;font-size:11.5px;
+  padding:8px 14px;border-top:1px solid #f3e3e4;z-index:20;text-align:center;
+}
+
+/* 底部导航 */
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fffdf9;border-top:1px solid var(--line);display:flex;z-index:20;}
+.nav button{
+  flex:1;background:none;border:none;padding:9px 0 8px;font-size:11.5px;color:var(--gray);cursor:pointer;
+}
+.nav button .ico{display:block;font-size:19px;margin-bottom:1px;}
+.nav button.active{color:var(--primary);font-weight:600;}
+</style>
+</head>
+<body>
+
+<!-- 顶部 -->
+<div class="topbar">
+  <h1>她愈 · PCOS 健康管理</h1>
+  <div class="sub">多囊卵巢综合征全周期健康管理（演示原型）</div>
+</div>
+
+<!-- 免责声明（底部常驻） -->
+<div class="disclaimer">⚠️ 本工具仅提供健康管理参考，不构成诊断或治疗建议，如有不适请线下就医</div>
+
+<!-- 页面容器 -->
+<main>
+  <!-- 介绍页 -->
+  <section id="page-landing">
+    <div class="land-nav">
+      <div class="land-brand"><span class="dot">🌸</span>她愈</div>
+      <button class="enter" onclick="enterTrial()">进入试用</button>
+    </div>
+    <div class="hero-wrap">
+      <div class="hero-text">
+        <span class="hero-badge">多囊卵巢综合征 · 全周期健康管理</span>
+        <h1 class="hero-title">她的健康<br><span class="grad">专属小岛</span></h1>
+        <p class="hero-sub">面向 PCOS 女性的一站式健康管理：记录月经与症状、AI 风险分层、个性化饮食运动方案、权威科普问答，做自己健康的第一责任人。</p>
+        <div class="hero-btns">
+          <button class="btn primary" onclick="enterTrial()">进入试用</button>
+          <button class="btn ghost" onclick="document.getElementById('land-feats').scrollIntoView({behavior:'smooth',block:'start'})">查看功能</button>
+        </div>
+      </div>
+      <div class="hero-illust">
+        <div class="illust-core">🌸</div>
+        <div class="float f1">📋 智能建档</div>
+        <div class="float f2">🔍 风险分层</div>
+        <div class="float f3">🥗 个性化方案</div>
+        <div class="float f4">💬 健康问答</div>
+      </div>
+    </div>
+    <div class="land-feats" id="land-feats">
+      <div class="land-feat"><span class="ic">📋</span><b>智能建档</b><p>月经周期、症状、体检指标一站式记录</p></div>
+      <div class="land-feat"><span class="ic">🔍</span><b>AI 风险评估</b><p>基于医学指南的个性化风险分层与就医建议</p></div>
+      <div class="land-feat"><span class="ic">🥗</span><b>个性化方案</b><p>饮食、运动、体重管理建议，持续跟踪</p></div>
+      <div class="land-feat"><span class="ic">📊</span><b>周期与趋势</b><p>月经周期、体重变化趋势，一目了然</p></div>
+      <div class="land-feat"><span class="ic">⏰</span><b>复诊提醒</b><p>复查、复诊倒计时，不错过关键节点</p></div>
+      <div class="land-feat"><span class="ic">💬</span><b>健康问答</b><p>PCOS 常见问题随时查，科普不迷路</p></div>
+    </div>
+    <p class="land-foot">* 本平台为健康管理工具，不构成诊断与治疗建议，如有不适请线下就医</p>
+  </section>
+  <!-- 首页 -->
+  <section id="page-home" class="hidden"></section>
+  <!-- 记录 -->
+  <section id="page-track" class="hidden"></section>
+  <!-- 档案 -->
+  <section id="page-record" class="hidden"></section>
+  <!-- 科普 -->
+  <section id="page-article" class="hidden"></section>
+  <!-- 资料 -->
+  <section id="page-material" class="hidden"></section>
+  <!-- 问答 -->
+  <section id="page-qa" class="hidden"></section>
+</main>
+
+<!-- 底部导航 -->
+<nav class="nav">
+  <button data-page="home" class="active"><span class="ico">🏠</span>首页</button>
+  <button data-page="track"><span class="ico">📊</span>记录</button>
+  <button data-page="record"><span class="ico">📋</span>档案</button>
+  <button data-page="material"><span class="ico">📚</span>资料</button>
+  <button data-page="article"><span class="ico">📖</span>科普</button>
+  <button data-page="qa"><span class="ico">💬</span>问答</button>
+</nav>
+
+<!-- 首次同意弹窗 -->
+<div id="consent-modal" class="modal-mask hidden">
+  <div class="modal">
+    <h3>欢迎使用「她愈」</h3>
+    <p>使用前请阅读并同意以下协议：</p>
+    <div class="scroll" id="consent-text">
+      <p><b>《隐私政策》</b>：我们仅收集您主动填写的健康相关信息，用于生成健康管理建议。您的数据仅保存在本机浏览器中（不联网上传），请妥善保管。</p>
+      <p><b>《健康信息处理单独同意》</b>：您填写的月经、症状、体检指标等属于敏感个人信息，我们将在最小必要范围内处理，仅用于本工具的风险分层与健康建议生成。</p>
+      <p><b>重要提示</b>：本工具是健康管理辅助工具，<b>不提供诊断与治疗</b>，所有结果仅为建议，不能替代医生诊疗。如有不适，请及时线下就医。</p>
+    </div>
+    <button class="btn primary" onclick="agreeConsent()">我已阅读并同意</button>
+    <button class="btn ghost" onclick="declineConsent()">不同意</button>
+  </div>
+</div>
+
+<script>
+/* ============ 数据存储 ============ */
+const KEY = 'sheyu_v2';
+let db = load();
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ return {}; } }
+function save(){ localStorage.setItem(KEY, JSON.stringify(db)); }
+function arr(k){ db[k] = db[k] || []; return db[k]; }
+
+/* ============ 日期工具 ============ */
+function parseDate(s){ const p=s.split('-').map(Number); return new Date(p[0],p[1]-1,p[2]); }
+function toISO(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function todayStr(){ return toISO(new Date()); }
+function addDays(s,n){ const d=parseDate(s); d.setDate(d.getDate()+n); return toISO(d); }
+function daysBetween(a,b){ return Math.round((parseDate(b)-parseDate(a))/86400000); }
+function daysUntil(s){ return Math.round((parseDate(s)-new Date())/86400000); }
+function short(s){ return s.slice(5); }
+
+/* ============ 同意流程 ============ */
+function agreeConsent(){
+  db.consented = true; save();
+  document.getElementById('consent-modal').classList.add('hidden');
+  document.querySelector('.topbar').classList.remove('hidden');
+  document.querySelector('.nav').classList.remove('hidden');
+  showPage('home');
+}
+function declineConsent(){
+  document.getElementById('consent-modal').classList.add('hidden');
+  showLanding();
+}
+
+/* ============ 导航 ============ */
+const PAGES = ['home','track','record','material','article','qa'];
+function showPage(name){
+  PAGES.forEach(p=>{
+    document.getElementById('page-'+p).classList.toggle('hidden', p!==name);
+  });
+  document.querySelectorAll('.nav button').forEach(b=>{
+    b.classList.toggle('active', b.dataset.page===name);
+  });
+  if(name==='home') renderHome();
+  if(name==='track') renderTrack();
+  if(name==='record') renderRecord();
+  if(name==='material') renderMaterial();
+  if(name==='article') renderArticleList();
+  if(name==='qa') renderQA();
+}
+document.querySelectorAll('.nav button').forEach(b=>{
+  b.addEventListener('click', ()=>showPage(b.dataset.page));
+});
+
+/* ============ 风险分层引擎 ============ */
+function calcRisk(rec){
+  let crit = 0;
+  const p = rec.period;
+  if(p==='infrequent'||p==='frequent'||p==='amenorrhea') crit++;
+  if(rec.acne==='mid'||rec.acne==='heavy'||rec.hirsutism==='yes'||rec.hairLoss==='yes'||rec.hairLoss==='severe') crit++;
+  if(rec.pcom==='yes') crit++;
+
+  const bmi = rec.bmi;
+  const obese = bmi>=28;
+  const overweight = bmi>=24 && bmi<28;
+  const waistHigh = rec.waist>=85;
+  const glucAbnormal = (rec.glucose==='high'||rec.glucose==='igt');
+  const insulin = rec.insulin==='yes';
+  let metabolic='none';
+  if(obese) metabolic='severe';
+  else if((overweight||waistHigh)&&(glucAbnormal||insulin)) metabolic='severe';
+  else if(overweight||waistHigh||glucAbnormal||insulin) metabolic='light';
+
+  let risk='low';
+  if(crit>=2 && metabolic==='severe') risk='high';
+  else if(crit>=2) risk='mid';
+  else if(crit>=1 && metabolic!=='none') risk='mid';
+
+  return {crit, metabolic, risk};
+}
+
+const RISK_META = {
+  high:{cls:'risk-high', level:'高风险', advice:'建议尽快到内分泌科/妇科就诊，进行系统评估。'},
+  mid:{cls:'risk-mid', level:'中风险', advice:'建议定期随访，坚持生活方式干预，必要时就医。'},
+  low:{cls:'risk-low', level:'低风险 / 观察', advice:'建议保持健康生活方式，持续观察，定期体检。'},
+};
+const METAB_META = {none:'未见明显代谢异常', light:'轻度代谢异常', severe:'明显代谢异常'};
+const LEVEL_TXT = {none:'无', light:'轻', mid:'中', heavy:'重'};
+
+/* ============ 个性化方案 ============ */
+const PLANS = {
+  high:[
+    {t:'饮食', d:'低GI饮食，控制精制碳水与添加糖，增加膳食纤维与优质蛋白。'},
+    {t:'运动', d:'每周≥150分钟中等强度有氧 + 每周2-3次抗阻训练。'},
+    {t:'体重', d:'如超重/肥胖，目标减重5%-10%。'},
+    {t:'就医', d:'建议尽快到内分泌科/妇科就诊，完善性激素、血糖、超声等检查。'},
+    {t:'随访', d:'遵医嘱治疗，3-6个月复查。'},
+  ],
+  mid:[
+    {t:'饮食', d:'均衡饮食，减少添加糖与高升糖食物。'},
+    {t:'运动', d:'每周≥150分钟有氧 + 每周2次抗阻训练。'},
+    {t:'体重', d:'目标减重5%。'},
+    {t:'就医', d:'建议定期随访，必要时到内分泌科/妇科咨询。'},
+    {t:'随访', d:'3-6个月随访一次。'},
+  ],
+  low:[
+    {t:'饮食', d:'均衡饮食，规律作息。'},
+    {t:'运动', d:'每周≥150分钟中等强度运动。'},
+    {t:'体重', d:'维持健康体重（BMI 18.5-24）。'},
+    {t:'就医', d:'暂无需紧急就医，出现症状及时就医。'},
+    {t:'随访', d:'定期体检，关注月经与症状变化。'},
+  ],
+};
+
+/* ============ 科普文章 ============ */
+const ARTICLES = [
+  {id:1, title:'什么是多囊卵巢综合征（PCOS）？', content:[
+    '多囊卵巢综合征（PCOS）是育龄女性最常见的生殖内分泌疾病之一，以排卵障碍、高雄激素和卵巢多囊样改变为主要特征。',
+    '常见表现包括：月经稀发或闭经、痤疮、多毛、脱发、体重增加等，部分患者伴有胰岛素抵抗，长期可能增加2型糖尿病和心血管疾病风险。',
+    '诊断通常依据「鹿特丹标准」：①排卵障碍；②高雄激素的临床或生化表现；③超声卵巢多囊样改变，满足其中两项并排除其他病因即可诊断。',
+    'PCOS 需要长期管理，但通过生活方式干预（饮食、运动、体重管理）可显著改善症状。',
+  ]},
+  {id:2, title:'多囊患者的生活方式管理（饮食 + 运动）', content:[
+    '生活方式干预是 PCOS 管理的基础和首选，尤其对超重/肥胖患者，减重5%-10%即可明显改善月经、排卵与代谢。',
+    '饮食：建议低GI饮食，减少精制糖和精制碳水，增加全谷物、蔬菜、优质蛋白（鱼、豆、瘦肉）。',
+    '运动：建议每周至少150分钟中等强度有氧运动（如快走、游泳、骑车），配合每周2-3次抗阻训练。',
+    '睡眠与情绪：保证规律睡眠、减少压力，对改善内分泌也很有帮助。',
+  ]},
+  {id:3, title:'多囊与生育', content:[
+    'PCOS 是女性不孕的常见原因之一，主要与排卵障碍有关，但并非不能怀孕。',
+    '通过生活方式干预、体重管理，部分患者可恢复排卵；必要时医生会采用促排卵等治疗手段。',
+    '有备孕计划的 PCOS 患者，建议到生殖内分泌科进行系统评估和指导。',
+  ]},
+  {id:4, title:'多囊患者需要做哪些检查？', content:[
+    '常见检查包括：性激素六项、血糖与胰岛素（必要时糖耐量试验OGTT）、血脂、甲状腺功能、盆腔超声等。',
+    '具体检查项目应由医生根据你的情况制定，请勿自行诊断或用药。',
+    '建议定期复查，关注体重、血糖、血脂等代谢指标的变化。',
+  ]},
+];
+
+/* ============ 预置问答库 ============ */
+const QA = [
+  {keys:['是什么','什么意思','定义','PCOS'], q:'多囊卵巢综合征是什么？', a:'PCOS 是育龄女性最常见的生殖内分泌疾病之一，以排卵障碍、高雄激素和卵巢多囊样改变为主要特征，常伴胰岛素抵抗。需要长期管理，但通过生活方式干预可显著改善。'},
+  {keys:['治','治愈','根治','治好'], q:'多囊能治好吗？', a:'PCOS 目前无法完全“根治”，但属于可管理、可控制的慢性病。通过生活方式干预、体重管理，必要时配合药物，多数患者症状可明显改善、正常生活与生育。'},
+  {keys:['检查','查什么','化验'], q:'多囊要做哪些检查？', a:'常见检查包括性激素六项、血糖/胰岛素（必要时糖耐量试验）、血脂、甲状腺功能、盆腔超声等。具体项目请遵医嘱，勿自行判断。'},
+  {keys:['怀孕','生育','备孕','不孕'], q:'多囊会影响怀孕吗？', a:'PCOS 是女性不孕常见原因之一，主要与排卵障碍有关，但并非不能怀孕。通过体重管理、生活方式干预，部分患者可恢复排卵；必要时医生可采用促排卵等治疗。建议到生殖内分泌科评估。'},
+  {keys:['减肥','瘦','体重','减重','胖'], q:'多囊怎么减肥 / 管理体重？', a:'减重5%-10%即可明显改善月经与代谢。建议低GI饮食、控制精制碳水、每周≥150分钟有氧+抗阻训练，必要时在医生指导下制定个性化方案。'},
+  {keys:['吃','饮食','忌口','食物'], q:'多囊饮食要注意什么？', a:'建议低GI饮食，减少精制糖和精制碳水，增加全谷物、蔬菜、优质蛋白。避免含糖饮料和高油高糖食物。'},
+  {keys:['运动','锻炼','跑步'], q:'多囊需要怎么运动？', a:'建议每周至少150分钟中等强度有氧运动（快走、游泳、骑车），配合每周2-3次抗阻训练，长期坚持。'},
+  {keys:['遗传','传染','家族'], q:'多囊会遗传吗？', a:'PCOS 有一定的家族聚集倾向和遗传易感性，但不是传染病，也非单基因遗传病。生活方式和环境因素同样重要。'},
+  {keys:['药','用药','治疗','二甲双胍','避孕药'], q:'多囊怎么治疗 / 吃什么药？', a:'药物治疗（如调节月经、改善胰岛素抵抗等）需由医生评估后开具，请勿自行用药。本工具不提供用药建议，建议到内分泌科或妇科就诊。'},
+  {keys:['糖尿病','血糖','代谢','胰岛素'], q:'多囊和糖尿病 / 代谢有关系吗？', a:'有。PCOS 患者胰岛素抵抗发生率较高，长期可能增加2型糖尿病、心血管疾病风险。建议定期监测血糖、血脂，积极进行体重和生活方式管理。'},
+  {keys:['月经不来','闭经','不来'], q:'多囊月经不来怎么办？', a:'长期闭经需引起重视，建议到妇科/内分泌科就诊，完善检查后由医生指导处理，不要自行用药调理。'},
+  {keys:['手术','开刀'], q:'多囊需要手术吗？', a:'绝大多数 PCOS 通过生活方式干预和药物即可管理，手术（如卵巢打孔）仅用于极少数特殊情况，需医生严格评估，不首选。'},
+  {keys:['多毛','痤疮','痘痘','脱发'], q:'多毛、痤疮、脱发怎么办？', a:'这些是高雄激素的表现。基础是生活方式干预；针对症状的治疗（如抗雄激素药物）需医生评估后使用，建议到皮肤科或妇科就诊。'},
+  {keys:['复查','多久','随访'], q:'多囊多久复查一次？', a:'一般建议3-6个月随访一次，关注体重、月经、血糖、血脂等变化。具体复查频率请遵医嘱。'},
+];
+function matchQA(input){
+  const t = input.trim();
+  if(!t) return null;
+  for(const item of QA){ if(item.keys.some(k => t.includes(k))) return item; }
+  return null;
+}
+
+/* ============ SVG 折线图 ============ */
+function svgChart(values, labels){
+  if(!values || values.length < 2) return '<p class="empty">记录 2 次以上即可显示趋势曲线</p>';
+  const w=320, h=110, pad=16;
+  const min=Math.min(...values), max=Math.max(...values);
+  const range=(max-min)||1;
+  const n=values.length;
+  const stepX=(w-2*pad)/(n-1);
+  const pt=(v,i)=>{
+    const x=pad+i*stepX;
+    const y=h-pad-((v-min)/range)*(h-2*pad);
+    return [x,y];
+  };
+  const pts=values.map((v,i)=>pt(v,i));
+  const poly=pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+  const dots=pts.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3" fill="#d6336c"/>`).join('');
+  const txt=pts.map((p,i)=>`<text x="${p[0].toFixed(1)}" y="${h-3}" font-size="8" fill="#9aa0a6" text-anchor="middle">${labels[i]||''}</text>`).join('');
+  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;"><polyline points="${poly}" fill="none" stroke="#d6336c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>${dots}${txt}</svg>`;
+}
+
+/* ============ 渲染：首页（仪表盘） ============ */
+function renderHome(){
+  const el = document.getElementById('page-home');
+  if(!db.record){
+    el.innerHTML = `
+      <div class="card" style="text-align:center;padding:32px 16px;">
+        <div style="font-size:40px;">🌸</div>
+        <h2 style="margin:12px 0 6px;">欢迎使用「她愈」</h2>
+        <p style="color:var(--gray);font-size:14px;">先完善健康档案，我们为您生成个性化的风险分层与管理方案。</p>
+        <button class="btn primary" onclick="showPage('record')">去填写健康档案</button>
+      </div>`;
+    return;
+  }
+  const rec = db.record;
+  const r = calcRisk(rec);
+  const meta = RISK_META[r.risk];
+  const items = PLANS[r.risk];
+  const rem = arr('reminders').filter(x=>!x.done).sort((a,b)=>a.date<b.date?-1:1);
+  const his = arr('history').slice().reverse().slice(0,5);
+
+  let remHtml = '';
+  if(rem.length){
+    remHtml = `<div class="card"><h2>⏰ 复诊提醒</h2>` + rem.slice(0,3).map(x=>{
+      const d = daysUntil(x.date);
+      const cls = d<0 ? 'due' : (d<=7 ? 'soon' : 'ok');
+      const txt = d<0 ? '已过期' : (d===0 ? '今天' : d+' 天后');
+      return `<div class="rem-item"><span class="lbl">${x.label||'复诊'}</span><span style="color:var(--gray);font-size:12px;">${x.date}</span><span class="count ${cls}">${txt}</span></div>`;
+    }).join('') + `</div>`;
+  }
+
+  let hisHtml = '';
+  if(his.length){
+    hisHtml = `<div class="card"><h2>📈 历史评估</h2>` + his.map(h=>{
+      const m = RISK_META[h.risk]||RISK_META.low;
+      return `<div class="rec-row"><span class="d">${h.date}</span><span class="v">${m.level}</span><span class="v">BMI ${h.bmi||'-'}</span></div>`;
+    }).join('') + `</div>`;
+  }
+
+  el.innerHTML = `
+    <div class="card">
+      <h2>我的风险评估</h2>
+      <div class="risk-badge ${meta.cls}">
+        <div class="level">${meta.level}</div>
+        <div class="desc">${meta.advice}</div>
+      </div>
+      <div class="metrics">
+        <div class="metric"><div class="num">${r.crit}/3</div><div class="lbl">诊断标准</div></div>
+        <div class="metric"><div class="num">${rec.bmi}</div><div class="lbl">BMI</div></div>
+        <div class="metric"><div class="num">${METAB_META[r.metabolic]}</div><div class="lbl">代谢情况</div></div>
+      </div>
+      <p class="hint">* 结果基于档案与鹿特丹标准（三选二）简化计算，仅供参考。</p>
+      <button class="btn ghost" onclick="showPage('record')">修改健康档案</button>
+    </div>
+
+    <div class="card">
+      <h2>🥗 我的管理方案</h2>
+      ${items.map(i=>`<div class="plan-item"><b>${i.t}</b><span>${i.d}</span></div>`).join('')}
+      <p class="hint">* 本方案为通用健康管理建议，具体请遵医嘱。</p>
+    </div>
+    ${remHtml}
+    ${hisHtml}`;
+}
+
+/* ============ 渲染：记录 ============ */
+function renderTrack(){
+  const el = document.getElementById('page-track');
+  const cycles = arr('cycles');
+  const weights = arr('weights');
+  const symptoms = arr('symptoms');
+  const reminders = arr('reminders');
+
+  // 周期
+  const cSorted = cycles.slice().sort((a,b)=>a.start<b.start?-1:1);
+  let cycleInfo = '';
+  if(cSorted.length >= 2){
+    const lengths=[];
+    for(let i=1;i<cSorted.length;i++){ lengths.push(daysBetween(cSorted[i-1].start, cSorted[i].start)); }
+    const avg=Math.round(lengths.reduce((a,b)=>a+b,0)/lengths.length);
+    const next=addDays(cSorted[cSorted.length-1].start, avg);
+    cycleInfo = `<div class="metrics"><div class="metric"><div class="num">${avg}</div><div class="lbl">平均周期(天)</div></div><div class="metric"><div class="num">${short(next)}</div><div class="lbl">预计下次月经</div></div></div>`;
+  }
+  const cycleList = cSorted.slice().reverse().map((c)=>{
+    const idx = cSorted.indexOf(c);
+    const dur = daysBetween(c.start, c.end) + 1;
+    const clen = idx>0 ? daysBetween(cSorted[idx-1].start, c.start) : null;
+    return `<div class="rec-row"><span class="d">${short(c.start)} ~ ${short(c.end)}</span><span class="v">经期 ${dur} 天${clen?` · 周期 ${clen} 天`:''}</span></div>`;
+  }).join('') || '<p class="empty">还没有记录，点下方按钮记录本次月经</p>';
+
+  // 体重
+  const wSorted = weights.slice().sort((a,b)=>a.date<b.date?-1:1);
+  const wChart = svgChart(wSorted.map(x=>x.weight), wSorted.map(x=>short(x.date)));
+  const wList = wSorted.slice().reverse().map(x=>`<div class="rec-row"><span class="d">${x.date}</span><span class="v">${x.weight} kg${x.waist?' · 腰围 '+x.waist+'cm':''}</span></div>`).join('') || '<p class="empty">暂无体重记录</p>';
+
+  // 症状
+  const sList = symptoms.slice().sort((a,b)=>a.date<b.date?-1:1).reverse().map(x=>{
+    return `<div class="rec-row"><span class="d">${x.date}</span><span class="v">${x.text||''}</span></div>`;
+  }).join('') || '<p class="empty">暂无症状记录</p>';
+
+  // 提醒
+  const rList = reminders.slice().sort((a,b)=>a.date<b.date?-1:1).map((x,i)=>{
+    const d=daysUntil(x.date);
+    const cls=d<0?'due':(d<=7?'soon':'ok');
+    const txt=d<0?'已过期':(d===0?'今天':d+' 天后');
+    return `<div class="rem-item"><span class="lbl">${x.label||'复诊'}</span><span style="color:var(--gray);font-size:12px;">${x.date}</span><span class="count ${cls}">${txt}</span><button class="btn mini" onclick="delReminder(${i})">×</button></div>`;
+  }).join('') || '<p class="empty">暂无提醒</p>';
+
+  el.innerHTML = `
+    <div class="card">
+      <h2>🩸 月经周期记录</h2>
+      ${cycleInfo}
+      <div class="row2" style="margin-top:6px;">
+        <div><label class="f" style="margin-top:0;">开始日期</label><input type="date" id="cycle-start" value="${todayStr()}"></div>
+        <div><label class="f" style="margin-top:0;">结束日期</label><input type="date" id="cycle-end" value="${todayStr()}"></div>
+      </div>
+      <button class="btn primary" onclick="addCycle()">记录本次月经</button>
+      <h3>历史记录</h3>
+      ${cycleList}
+    </div>
+
+    <div class="card">
+      <h2>⚖️ 体重 / 腰围</h2>
+      <div class="row2" style="margin-bottom:8px;">
+        <input type="number" id="w-weight" placeholder="体重 kg" step="0.1">
+        <input type="number" id="w-waist" placeholder="腰围 cm" step="0.1">
+      </div>
+      <div style="display:flex;gap:8px;">
+        <input type="date" id="w-date" value="${todayStr()}" style="flex:1;">
+        <button class="btn primary mini" style="margin:0;" onclick="addWeight()">记录</button>
+      </div>
+      <h3>体重趋势</h3>
+      ${wChart}
+      <h3>历史记录</h3>
+      ${wList}
+    </div>
+
+    <div class="card">
+      <h2>📝 症状日记</h2>
+      <input type="date" id="s-date" value="${todayStr()}">
+      <input type="text" id="s-text" placeholder="记录你的症状（可点下方标签快速添加，或自己输入）" style="margin-top:8px;">
+      <p class="hint" style="margin-top:10px;">常见 PCOS 症状（点选快速添加，可多选）：</p>
+      <div class="sym-tags">
+        <button class="sym-tag" onclick="addTag('月经稀发')">月经稀发</button>
+        <button class="sym-tag" onclick="addTag('闭经')">闭经</button>
+        <button class="sym-tag" onclick="addTag('痤疮')">痤疮</button>
+        <button class="sym-tag" onclick="addTag('多毛')">多毛</button>
+        <button class="sym-tag" onclick="addTag('脱发')">脱发</button>
+        <button class="sym-tag" onclick="addTag('体重难减')">体重难减</button>
+        <button class="sym-tag" onclick="addTag('黑棘皮')">黑棘皮</button>
+        <button class="sym-tag" onclick="addTag('情绪波动')">情绪波动</button>
+        <button class="sym-tag" onclick="addTag('疲劳乏力')">疲劳乏力</button>
+        <button class="sym-tag" onclick="addTag('睡眠差')">睡眠差</button>
+        <button class="sym-tag" onclick="addTag('痛经')">痛经</button>
+        <button class="sym-tag" onclick="addTag('备孕困难')">备孕困难</button>
+      </div>
+      <button class="btn primary" onclick="addSymptom()">保存症状记录</button>
+      <h3>历史记录</h3>
+      ${sList}
+    </div>
+
+    <div class="card">
+      <h2>⏰ 复诊 / 复查提醒</h2>
+      <div style="display:flex;gap:8px;">
+        <input type="text" id="r-label" placeholder="提醒内容（如：复查性激素）" style="flex:1;">
+      </div>
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <input type="date" id="r-date" value="${addDays(todayStr(),90)}">
+        <button class="btn primary mini" style="margin:0;" onclick="addReminder()">添加</button>
+      </div>
+      <h3>我的提醒</h3>
+      ${rList}
+    </div>`;
+}
+
+function addCycle(){
+  const s = document.getElementById('cycle-start').value;
+  const e = document.getElementById('cycle-end').value;
+  if(!s || !e) return;
+  if(parseDate(e) < parseDate(s)){ alert('结束日期不能早于开始日期'); return; }
+  const list = arr('cycles');
+  list.push({start:s, end:e});
+  list.sort((a,b)=>a.start<b.start?-1:1);
+  save(); renderTrack();
+}
+function addWeight(){
+  const w = parseFloat(document.getElementById('w-weight').value);
+  const wst = parseFloat(document.getElementById('w-waist').value);
+  const d = document.getElementById('w-date').value;
+  if(!w || !d) return;
+  arr('weights').push({date:d, weight:w, waist:wst||''});
+  save(); renderTrack();
+}
+function addTag(t){
+  const input = document.getElementById('s-text');
+  if(!input) return;
+  const cur = input.value.trim();
+  if(!cur.includes(t)){ input.value = cur ? cur + '、' + t : t; }
+}
+function addSymptom(){
+  const d = document.getElementById('s-date').value;
+  const t = document.getElementById('s-text').value.trim();
+  if(!d) return;
+  arr('symptoms').push({date:d, text:t});
+  save(); renderTrack();
+}
+function addReminder(){
+  const label = document.getElementById('r-label').value.trim() || '复诊';
+  const d = document.getElementById('r-date').value;
+  if(!d) return;
+  arr('reminders').push({date:d, label:label, done:false});
+  save(); renderTrack();
+}
+function delReminder(i){
+  const list = arr('reminders').slice().sort((a,b)=>a.date<b.date?-1:1);
+  list.splice(i,1);
+  db.reminders = list;
+  save(); renderTrack();
+}
+
+/* ============ 渲染：档案表单 ============ */
+function renderRecord(){
+  const el = document.getElementById('page-record');
+  const rec = db.record || {};
+  const v = (k,def='')=> rec[k]!==undefined ? rec[k] : def;
+  const opt = (sel,val)=> sel===val ? 'selected' : '';
+  const chk = (key,val)=> v(key)==val ? 'checked' : '';
+
+  el.innerHTML = `
+    <div class="card">
+      <h2>健康档案</h2>
+      <p class="hint">数据仅保存在本机浏览器，不会上传。请如实填写。</p>
+
+      <h3>基本信息</h3>
+      <label class="f">年龄（岁）</label>
+      <input type="number" id="f-age" min="10" max="60" value="${v('age')}">
+      <label class="f">身高（cm）</label>
+      <input type="number" id="f-height" min="100" max="220" value="${v('height')}">
+      <label class="f">体重（kg）</label>
+      <input type="number" id="f-weight" min="30" max="200" value="${v('weight')}">
+      <label class="f">腰围（cm）</label>
+      <input type="number" id="f-waist" min="40" max="160" value="${v('waist')}">
+
+      <h3>月经情况</h3>
+      <label class="f">月经周期</label>
+      <select id="f-period">
+        <option value="regular" ${opt(v('period'),'regular')}>规律（21–35 天）</option>
+        <option value="infrequent" ${opt(v('period'),'infrequent')}>稀发（>35 天）</option>
+        <option value="frequent" ${opt(v('period'),'frequent')}>频发（<21 天）</option>
+        <option value="amenorrhea" ${opt(v('period'),'amenorrhea')}>闭经（≥3 个月未来）</option>
+        <option value="" ${opt(v('period'),'')}>不清楚</option>
+      </select>
+
+      <h3>症状自评</h3>
+      <label class="f">痤疮（痘痘）</label>
+      <select id="f-acne">
+        <option value="none" ${opt(v('acne'),'none')}>无</option>
+        <option value="light" ${opt(v('acne'),'light')}>轻</option>
+        <option value="mid" ${opt(v('acne'),'mid')}>中</option>
+        <option value="heavy" ${opt(v('acne'),'heavy')}>重</option>
+      </select>
+      <label class="f">多毛（体毛增多）</label>
+      <div class="radio-row">
+        <label><input type="radio" name="hirsutism" value="no" ${chk('hirsutism','no')}><span>无</span></label>
+        <label><input type="radio" name="hirsutism" value="yes" ${chk('hirsutism','yes')}><span>有</span></label>
+      </div>
+      <label class="f">脱发</label>
+      <select id="f-hairLoss">
+        <option value="no" ${opt(v('hairLoss'),'no')}>无</option>
+        <option value="yes" ${opt(v('hairLoss'),'yes')}>有</option>
+        <option value="severe" ${opt(v('hairLoss'),'severe')}>明显</option>
+      </select>
+
+      <h3>体检指标（非必填）</h3>
+      <label class="f">血糖情况</label>
+      <select id="f-glucose">
+        <option value="normal" ${opt(v('glucose'),'normal')}>正常</option>
+        <option value="high" ${opt(v('glucose'),'high')}>偏高</option>
+        <option value="igt" ${opt(v('glucose'),'igt')}>糖耐量异常</option>
+        <option value="" ${opt(v('glucose'),'')}>未查</option>
+      </select>
+      <label class="f">胰岛素抵抗</label>
+      <div class="radio-row">
+        <label><input type="radio" name="insulin" value="no" ${chk('insulin','no')}><span>无</span></label>
+        <label><input type="radio" name="insulin" value="yes" ${chk('insulin','yes')}><span>有</span></label>
+      </div>
+      <label class="f">超声卵巢多囊样改变（PCOM）</label>
+      <select id="f-pcom">
+        <option value="" ${opt(v('pcom'),'')}>未查</option>
+        <option value="no" ${opt(v('pcom'),'no')}>无</option>
+        <option value="yes" ${opt(v('pcom'),'yes')}>有</option>
+      </select>
+
+      <button class="btn primary" onclick="saveRecord()">保存并评估</button>
+    </div>`;
+}
+
+function saveRecord(){
+  const height = parseFloat(document.getElementById('f-height').value);
+  const weight = parseFloat(document.getElementById('f-weight').value);
+  const bmi = (height && weight) ? (weight/((height/100)**2)).toFixed(1) : '';
+  const rec = {
+    age: document.getElementById('f-age').value,
+    height: height||'',
+    weight: weight||'',
+    waist: parseFloat(document.getElementById('f-waist').value)||'',
+    bmi: bmi ? parseFloat(bmi) : '',
+    period: document.getElementById('f-period').value,
+    acne: document.getElementById('f-acne').value,
+    hirsutism: (document.querySelector('input[name="hirsutism"]:checked')||{}).value || 'no',
+    hairLoss: document.getElementById('f-hairLoss').value,
+    glucose: document.getElementById('f-glucose').value,
+    insulin: (document.querySelector('input[name="insulin"]:checked')||{}).value || 'no',
+    pcom: document.getElementById('f-pcom').value,
+  };
+  db.record = rec;
+  const r = calcRisk(rec);
+  arr('history').push({date: todayStr(), risk: r.risk, crit: r.crit, bmi: rec.bmi, metabolic: r.metabolic});
+  save();
+  showPage('home');
+}
+
+/* ============ 渲染：科普 ============ */
+function renderArticleList(){
+  const el = document.getElementById('page-article');
+  el.innerHTML = ARTICLES.map(a=>`
+    <div class="article" onclick="renderArticle(${a.id})">
+      <div class="t">${a.title}</div>
+      <div class="m">${a.content[0].slice(0,50)}…</div>
+    </div>`).join('');
+}
+function renderArticle(id){
+  const a = ARTICLES.find(x=>x.id===id);
+  document.getElementById('page-article').innerHTML = `
+    <div class="card article-content">
+      <h2>${a.title}</h2>
+      ${a.content.map(p=>`<p>${p}</p>`).join('')}
+      <button class="btn ghost" onclick="renderArticleList()">← 返回列表</button>
+    </div>`;
+}
+
+/* ============ 渲染：问答（RAG + DeepSeek） ============ */
+function renderQA(){
+  const el = document.getElementById('page-qa');
+  const n = arr('materials').length;
+  el.innerHTML = `
+    <div class="card">
+      <h2>AI 健康问答</h2>
+      <p class="hint">已接入 DeepSeek${n?`，并会优先检索你的 ${n} 份资料`:'（未添加资料时，用通用知识回答）'}。仅科普，不诊断。</p>
+      <div class="qa-input">
+        <input type="text" id="qa-text" placeholder="输入你的问题…" onkeydown="if(event.key==='Enter')ask()">
+        <button class="btn primary" onclick="ask()">提问</button>
+      </div>
+    </div>
+    <div id="qa-result"></div>
+    <div class="card"><h2>常见问题</h2>${QA.slice(0,6).map(i=>`<div class="qa-item"><div class="q">${i.q}</div><div class="a">${i.a}</div></div>`).join('')}</div>`;
+}
+
+async function ask(){
+  const input = document.getElementById('qa-text');
+  const res = document.getElementById('qa-result');
+  const q = input.value.trim();
+  if(!q) return;
+  res.innerHTML = `<div class="qa-answer"><div class="q" style="font-size:13px;color:var(--gray);">你问：${escapeHtml(q)}</div><div class="qa-loading">⏳ AI 正在思考…</div></div>`;
+  input.value = '';
+
+  const chunks = retrieveContext(q, 3);
+  const system = '你是「她愈」女性健康平台的科普助手。请优先依据用户提供的参考资料回答；资料中没有的内容，可给通用科普。要求：不做诊断、不开药方、不给出确定性医疗结论，必要时建议线下就医。回答用中文，简洁清晰。';
+  const userMsg = chunks.length
+    ? '参考资料：\n' + chunks.map((c,i)=>`【${i+1}】${c.text}`).join('\n\n') + '\n\n用户问题：' + q
+    : '用户问题：' + q;
+
+  try {
+    const r = await fetch('/api/chat', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ messages: [{role:'system',content:system},{role:'user',content:userMsg}] })
+    });
+    const data = await r.json();
+    if(data && data.answer){ showAIAnswer(q, data.answer, chunks); }
+    else { fallbackQA(q); }
+  } catch(e) {
+    fallbackQA(q);
+  }
+}
+
+function showAIAnswer(q, answer, chunks){
+  const res = document.getElementById('qa-result');
+  const src = (chunks && chunks.length)
+    ? `<div class="qa-src">📎 参考了你的资料：${chunks.map(c=>escapeHtml(c.title)).join('、')}</div>`
+    : '';
+  res.innerHTML = `<div class="qa-answer"><div class="q" style="font-size:13px;color:var(--gray);">你问：${escapeHtml(q)}</div><div class="a" style="margin-top:8px;white-space:pre-wrap;">${escapeHtml(answer)}</div>${src}<p class="hint" style="margin-top:8px;">* 以上为 AI 科普参考，不构成诊断与治疗建议，请遵医嘱。</p></div>`;
+}
+
+function fallbackQA(q){
+  const res = document.getElementById('qa-result');
+  const m = matchQA(q);
+  if(m){
+    res.innerHTML = `<div class="qa-answer"><div class="q" style="font-size:13px;color:var(--gray);">你问：${escapeHtml(q)}</div><div class="a" style="margin-top:8px;">${m.a}</div><p class="hint" style="margin-top:8px;">（AI 未接入，返回预置答案）* 科普参考，不构成诊断与治疗建议。</p></div>`;
+  } else {
+    res.innerHTML = `<div class="qa-answer"><div class="a">AI 服务暂未接入：需在 Netlify 配置 DEEPSEEK_API_KEY 并部署函数后才能使用。当前可先看下方「常见问题」，或到「资料」页添加资料后重试。</div></div>`;
+  }
+}
+
+function escapeHtml(s){
+  return String(s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function bigrams(s){
+  const set = new Set();
+  const t = String(s||'').replace(/\s+/g,'');
+  for(let i=0;i<t.length-1;i++) set.add(t.slice(i,i+2));
+  return set;
+}
+function retrieveContext(question, topN){
+  const mats = arr('materials');
+  if(!mats.length) return [];
+  const chunks = [];
+  mats.forEach(m => {
+    String(m.content||'').split(/\n+/).forEach(p => {
+      let s = p.trim();
+      while(s.length > 300){ chunks.push({text:s.slice(0,300), title:m.title}); s = s.slice(300); }
+      if(s) chunks.push({text:s, title:m.title});
+    });
+  });
+  const qg = bigrams(question);
+  const scored = chunks.map(c => {
+    const cg = bigrams(c.text);
+    let hit = 0;
+    qg.forEach(g => { if(cg.has(g)) hit++; });
+    return {text:c.text, title:c.title, score: hit / qg.size};
+  });
+  scored.sort((a,b)=>b.score-a.score);
+  return scored.filter(c=>c.score>0).slice(0, topN||3);
+}
+
+/* ============ 渲染：资料库 ============ */
+function renderMaterial(){
+  const el = document.getElementById('page-material');
+  const mats = arr('materials');
+  const list = mats.map((m,i)=>`<div class="mat-item"><span class="t">${escapeHtml(m.title)}</span><span class="meta">${(m.content||'').length} 字</span><button class="btn mini" onclick="delMaterial(${i})">删除</button></div>`).join('') || '<p class="empty">还没有资料，添加后 AI 问答会优先参考你的资料回答</p>';
+  el.innerHTML = `
+    <div class="card">
+      <h2>📚 我的资料库</h2>
+      <p class="hint">把医学资料（指南、论文、笔记）粘贴到这里，AI 问答会优先基于这些资料回答。</p>
+      <label class="f">资料标题</label>
+      <input type="text" id="mat-title" placeholder="如：PCOS 诊疗指南要点">
+      <label class="f">资料内容</label>
+      <textarea id="mat-content" rows="8" placeholder="粘贴资料正文…"></textarea>
+      <button class="btn primary" onclick="addMaterial()">保存资料</button>
+    </div>
+    <div class="card"><h2>已有资料（${mats.length}）</h2>${list}</div>`;
+}
+function addMaterial(){
+  const t = document.getElementById('mat-title').value.trim();
+  const c = document.getElementById('mat-content').value.trim();
+  if(!t || !c){ alert('请填写标题和内容'); return; }
+  arr('materials').push({title:t, content:c});
+  save(); renderMaterial();
+}
+function delMaterial(i){
+  const list = arr('materials');
+  list.splice(i,1);
+  db.materials = list;
+  save(); renderMaterial();
+}
+
+/* ============ 启动 ============ */
+function showLanding(){
+  document.querySelector('.topbar').classList.add('hidden');
+  document.querySelector('.nav').classList.add('hidden');
+  PAGES.forEach(p=>{ document.getElementById('page-'+p).classList.add('hidden'); });
+  document.getElementById('page-landing').classList.remove('hidden');
+}
+function enterTrial(){
+  document.getElementById('page-landing').classList.add('hidden');
+  document.querySelector('.topbar').classList.remove('hidden');
+  document.querySelector('.nav').classList.remove('hidden');
+  if(!db.consented){
+    document.getElementById('consent-modal').classList.remove('hidden');
+  }else{
+    showPage('home');
+  }
+}
+function boot(){ showLanding(); }
+boot();
+</script>
+</body>
+</html>

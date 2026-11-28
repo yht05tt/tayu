@@ -1,0 +1,9 @@
+# netlify.toml —— Netlify 项目配置
+[build]
+  functions = "netlify/functions"
+
+# 把 /api/* 转发到无服务器函数
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/:splat"
+  status = 200
