@@ -564,6 +564,23 @@ function articlesHTML(){
       <div class="art-body">${a.content.map(p=>`<p>${p}</p>`).join('')}</div>
     </details>`).join('') + `</div>`;
 }
+function dailyArticleHTML(){
+  return `<div class="card"><h2>${ico('heart')}今日科普</h2><div id="daily-article-body" class="hint" style="font-size:13.5px;">加载中…</div></div>`;
+}
+function loadDailyArticle(){
+  const el = document.getElementById('daily-article-body');
+  if(!el) return;
+  fetch('/api/daily-article')
+    .then(r=>r.json())
+    .then(d=>{
+      if(d && d.ok && d.title){
+        el.innerHTML = `<b style="color:var(--dark);font-size:14px;">${escapeHtml(d.title)}</b><p style="white-space:pre-wrap;margin:6px 0;color:var(--dark);">${escapeHtml(d.content)}</p><span class="hint">${escapeHtml(d.date)} · AI 生成，仅供参考</span>`;
+      } else {
+        el.innerHTML = '今日科普暂未生成（需在 Netlify 部署 daily-article 函数并配置 DEEPSEEK_API_KEY）。';
+      }
+    })
+    .catch(()=>{ el.innerHTML = '今日科普暂不可用。'; });
+}
 
 /* ============ 渲染：首页（仪表盘） ============ */
 function renderHome(){
@@ -576,7 +593,9 @@ function renderHome(){
         <p style="color:var(--gray);font-size:14px;">先完善健康档案，我们为您生成个性化的风险分层与管理方案。</p>
         <button class="btn primary" onclick="showPage('profile')">去填写健康档案</button>
       </div>
+      ${dailyArticleHTML()}
       ${articlesHTML()}`;
+    loadDailyArticle();
     return;
   }
   const rec = db.record;
@@ -627,7 +646,9 @@ function renderHome(){
     </div>
     ${remHtml}
     ${hisHtml}
+    ${dailyArticleHTML()}
     ${articlesHTML()}`;
+  loadDailyArticle();
 }
 
 /* ============ 渲染：记录 ============ */
