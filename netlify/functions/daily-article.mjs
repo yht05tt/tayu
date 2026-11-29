@@ -21,7 +21,7 @@ export const handler = async (event) => {
   if (event.httpMethod === "OPTIONS") return { statusCode: 200, headers: CORS, body: "" };
 
   const today = new Date().toISOString().slice(0, 10);
-  const store = getStore("sheyu");
+  const store = getStore({ name: "sheyu", siteID: process.env.SITE_ID || process.env.NETLIFY_SITE_ID, token: process.env.NETLIFY_BLOBS_TOKEN });
 
   try {
     const raw = await store.get("daily-article");
@@ -44,7 +44,7 @@ export const handler = async (event) => {
       body: JSON.stringify({
         model: "deepseek-chat",
         messages: [
-          { role: "system", content: "你是「她愈」女性健康平台的内容作者。请写一篇简短、科学、温和的 PCOS 健康科普。要求：不做诊断、不开药方；结尾加一句「仅供健康科普参考，不替代医师面诊」。用中文。" },
+          { role: "system", content: "你是「云巢护康」女性健康平台的内容作者。请写一篇简短、科学、温和的 PCOS 健康科普。要求：不做诊断、不开药方；结尾加一句「仅供健康科普参考，不替代医师面诊」。用中文。" },
           { role: "user", content: "今天的主题是：" + topic + "。请输出：第一行是标题（以 # 开头），后面是 3 段正文，每段 2-3 句话。" },
         ],
         temperature: 0.8,

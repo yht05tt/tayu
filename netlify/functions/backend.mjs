@@ -17,7 +17,7 @@ export const handler = async (event) => {
   if (event.httpMethod === "OPTIONS") return { statusCode: 200, headers: CORS, body: "" };
   if (event.httpMethod !== "POST") return { statusCode: 405, headers: CORS, body: JSON.stringify({ ok: false, error: "仅支持 POST" }) };
 
-  const store = getStore("sheyu");
+  const store = getStore({ name: "sheyu", siteID: process.env.SITE_ID || process.env.NETLIFY_SITE_ID, token: process.env.NETLIFY_BLOBS_TOKEN });
   const read = async (k) => { const r = await store.get(k); return r ? JSON.parse(r) : []; };
   const write = (k, v) => store.set(k, JSON.stringify(v));
   const ok = (data) => ({ statusCode: 200, headers: CORS, body: JSON.stringify({ ok: true, ...data }) });
