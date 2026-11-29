@@ -105,6 +105,58 @@ export const handler = async (event) => {
       return ok({ patients });
     }
 
+    // ---------- 医生给患者建议（需已绑定） ----------
+    if (action === "addAdvice") {
+      const doctorId = String(body.doctorId || "");
+      const patientId = String(body.patientId || "");
+      const text = String(body.text || "").trim();
+      if (!doctorId || !patientId || !text) return fail("参数不完整");
+      const bindings = await read("bindings");
+      if (!bindings.some((b) => b.doctorId === doctorId && b.patientId === patientId)) return fail("未绑定该患者");
+      const users = await read("users");
+      const doctor = users.find((u) => u.id === doctorId);
+      const advices = await read("advices");
+      advices.push({ id: uid(), doctorId, doctorName: doctor ? doctor.name : "医生", patientId, text, createdAt: Date.now() });
+      await write("advices", advices);
+      return ok({});
+    }
+
+    // ---------- 患者查看自己的建议 ----------
+    if (action === "getAdvices") {
+      const patientId = String(body.patientId || "");
+      const advices = await read("advices");
+      const list = advices.filter((a) => a.patientId === patientId).sort((a, b) => b.createdAt - a.createdAt);
+      return ok({ advices: list });
+    }
+
+    // ---------- 医生移除患者（解除绑定） ----------
+    if (action === "removePatient") {
+      const doctorId = String(body.doctorId || "");
+      const patientId = String(body.patientId || "");
+      if (!doctorId || !patientId) return fail("参数不完整");
+      let bindings = await read("bindings");
+      const before = bindings.length;
+      bindings = bindings.filter((b) => !(b.doctorId === doctorId && b.patientId === patientId));
+      if (bindings.length === before) return fail("未找到绑定关系");
+      await write("bindings", bindings);
+      // 同时删除该医生给该患者的建议
+      let advices = await read("advices");
+      advices = advices.filter((a) => !(a.doctorId === doctorId && a.patientId === patientId));
+      await write("advices", advices);
+      return ok({});
+    }
+
+    // ---------- 患者检查自己的绑定状态 ----------
+    if (action === "getMyDoctor") {
+      const patientId = String(body.patientId || "");
+      const bindings = await read("bindings");
+      const b = bindings.find((x) => x.patientId === patientId);
+      if (!b) return ok({ bound: false });
+      const users = await read("users");
+      const d = users.find((u) => u.id === b.doctorId);
+      return ok({ bound: true, doctorName: d ? d.name : "医生" });
+    }
+
     return fail("未知 action");
   } catch (e) {
     return { statusCode: 500, headers: CORS, body: JSON.stringify({ ok: false, error: e.message }) };
