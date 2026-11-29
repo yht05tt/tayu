@@ -610,6 +610,37 @@ function loadDailyArticle(){
 }
 
 /* ============ 渲染：首页（仪表盘） ============ */
+/* ============ 我的医生（患者绑定） ============ */
+function doctorBindHTML(){
+  if(!currentUser) return '';
+  if(db.myDoctorName){
+    return `<div class="card"><h2>${ico('doctor')}我的医生</h2><p style="font-size:14px;">已绑定医生：<b>${escapeHtml(db.myDoctorName)}</b></p></div>`;
+  }
+  return `<div class="card">
+    <h2>${ico('doctor')}我的医生</h2>
+    <p class="hint">输入医生邀请码，绑定后医生可查看你的健康档案</p>
+    <input id="my-invite" placeholder="医生邀请码（向你的医生索取）">
+    <button class="btn primary" onclick="bindMyDoctor()">绑定医生</button>
+    <p class="hint" id="bind-msg"></p>
+  </div>`;
+}
+function bindMyDoctor(){
+  if(!currentUser){ alert('请先登录'); return; }
+  const code = document.getElementById('my-invite').value.trim();
+  const msg = document.getElementById('bind-msg');
+  if(!code){ alert('请输入邀请码'); return; }
+  callBackend('bind', {patientId: currentUser.id, inviteCode: code}).then(d=>{
+    if(d.ok){
+      db.myDoctorName = d.doctorName;
+      save();
+      if(msg) msg.innerHTML = '✅ 已绑定医生：' + escapeHtml(d.doctorName);
+      renderHome();
+    } else {
+      if(msg) msg.innerHTML = '❌ ' + (d.error||'绑定失败');
+    }
+  });
+}
+
 function renderHome(){
   const el = document.getElementById('page-home');
   if(!db.record){
@@ -620,6 +651,7 @@ function renderHome(){
         <p style="color:var(--gray);font-size:14px;">先完善健康档案，我们为您生成个性化的风险分层与管理方案。</p>
         <button class="btn primary" onclick="showPage('profile')">去填写健康档案</button>
       </div>
+      ${doctorBindHTML()}
       ${dailyArticleHTML()}
       ${articlesHTML()}`;
     loadDailyArticle();
@@ -673,6 +705,7 @@ function renderHome(){
     </div>
     ${remHtml}
     ${hisHtml}
+    ${doctorBindHTML()}
     ${dailyArticleHTML()}
     ${articlesHTML()}`;
   loadDailyArticle();
@@ -1112,21 +1145,17 @@ function delMaterial(i){
   save(); renderDoctorMaterials();
 }
 
-/* ============ 医生端 ============ */
-const DOCTOR_PATIENTS = [
-  {id:1, name:'李*', age:24, risk:'high', crit:2, bmi:'27.5', last:'2026-11-20', cycle:'稀发（约45天）', symptoms:'痤疮、多毛', note:'胰岛素抵抗明显，建议完善OGTT，强化减重。'},
-  {id:2, name:'王*', age:28, risk:'mid', crit:2, bmi:'23.1', last:'2026-11-15', cycle:'不规律', symptoms:'脱发', note:'备孕中，建议监测排卵、继续生活方式干预。'},
-  {id:3, name:'张*', age:22, risk:'low', crit:1, bmi:'21.0', last:'2026-11-18', cycle:'规律', symptoms:'偶发痤疮', note:'整体平稳，定期随访即可。'},
-  {id:4, name:'赵*', age:26, risk:'high', crit:2, bmi:'29.8', last:'2026-11-22', cycle:'闭经（3个月）', symptoms:'体重增加、黑棘皮', note:'肥胖合并代谢异常，建议尽快内分泌科就诊。'},
-  {id:5, name:'陈*', age:23, risk:'mid', crit:2, bmi:'24.6', last:'2026-11-10', cycle:'频发（<21天）', symptoms:'痛经', note:'月经频发，建议复查性激素。'},
-];
+/* ============ 医生端（真实后端数据） ============ */
+let currentDoctor = null;
+
 function openDoctor(){
   document.getElementById('page-landing').classList.add('hidden');
   document.querySelector('.topbar').classList.add('hidden');
   document.querySelector('.nav').classList.add('hidden');
   PAGES.forEach(p=>{ document.getElementById('page-'+p).classList.add('hidden'); });
   document.getElementById('page-doctor').classList.remove('hidden');
-  renderDoctorLogin();
+  if(currentDoctor){ renderDoctorDashboard(); }
+  else { renderDoctorLogin(); }
 }
 function closeDoctor(){
   document.getElementById('page-doctor').classList.add('hidden');
@@ -1135,53 +1164,92 @@ function closeDoctor(){
 function renderDoctorLogin(){
   document.getElementById('page-doctor').innerHTML = `
     <div class="doctor-top"><span class="t">${ico('doctor')}云巢护康 · 医生端</span><button onclick="closeDoctor()">← 返回</button></div>
-    <div class="card" style="margin-top:40px;text-align:center;padding:30px 20px;">
-      <div style="text-align:center;color:var(--primary-deep);">${ico('doctor', 44)}</div>
-      <h2 style="margin:12px 0 6px;">医生工作台（演示）</h2>
-      <p class="hint">查看随访患者的风险分层与健康记录</p>
-      <button class="btn primary" onclick="renderDoctorDashboard()">进入工作台</button>
+    <div class="card">
+      <h2>医生登录 / 注册</h2>
+      <p class="hint">医生登录后，只能看到绑定到你的患者。首次使用自动注册为医生。</p>
+      <label class="f">姓名</label>
+      <input id="doc-name" placeholder="医生姓名">
+      <label class="f">密码</label>
+      <input id="doc-pwd" type="password" placeholder="密码">
+      <button class="btn primary" onclick="doctorLogin()">登录 / 注册</button>
+      <p class="hint" id="doc-login-msg"></p>
     </div>`;
 }
-function renderDoctorDashboard(){
-  const ps = DOCTOR_PATIENTS;
-  const high = ps.filter(p=>p.risk==='high').length;
-  const mid = ps.filter(p=>p.risk==='mid').length;
-  const list = ps.map(p=>{
-    const m = RISK_META[p.risk];
-    return `<div class="doc-card" onclick="renderDoctorPatient(${p.id})">
-      <div class="top"><span class="name">${p.name}（${p.age}岁）</span><span class="risk ${m.cls}">${m.level}</span></div>
-      <div class="meta">BMI ${p.bmi} · ${p.cycle} · 最近随访 ${p.last}</div>
-    </div>`;
-  }).join('');
+async function doctorLogin(){
+  const name = document.getElementById('doc-name').value.trim();
+  const pwd = document.getElementById('doc-pwd').value;
+  const msg = document.getElementById('doc-login-msg');
+  if(!name || !pwd){ alert('请填写姓名和密码'); return; }
+  let r = await callBackend('login', {name, password: pwd});
+  if(!r.ok){
+    r = await callBackend('register', {name, role:'doctor', password: pwd});
+    if(!r.ok){ msg.innerHTML = '❌ ' + (r.error||'登录失败'); return; }
+  }
+  if(r.user.role !== 'doctor'){ msg.innerHTML = '❌ 该账号是患者账号，无法登录医生端'; return; }
+  currentDoctor = r.user;
+  renderDoctorDashboard();
+}
+function patientRisk(p){
+  const rec = (p.data && p.data.record) || {};
+  return calcRisk(rec);
+}
+async function renderDoctorDashboard(){
   document.getElementById('page-doctor').innerHTML = `
     <div class="doctor-top"><span class="t">${ico('doctor')}医生工作台</span><button onclick="closeDoctor()">退出</button></div>
+    <div class="card"><p class="hint">加载中…</p></div>`;
+  const r = await callBackend('getMyPatients', {doctorId: currentDoctor.id});
+  const patients = (r.ok && r.patients) ? r.patients : [];
+  const high = patients.filter(p=>patientRisk(p).risk==='high').length;
+  const mid = patients.filter(p=>patientRisk(p).risk==='mid').length;
+  const list = patients.map(p=>{
+    const rec = (p.data && p.data.record) || {};
+    const rk = patientRisk(p);
+    const m = RISK_META[rk.risk];
+    return `<div class="doc-card" onclick="renderDoctorPatient('${p.patientId}')">
+      <div class="top"><span class="name">${escapeHtml(p.name)}（${rec.age||'?'}岁）</span><span class="risk ${m.cls}">${m.level}</span></div>
+      <div class="meta">BMI ${rec.bmi||'?'} · 绑定于 ${new Date(p.boundAt).toLocaleDateString()}</div>
+    </div>`;
+  }).join('') || '<p class="empty">暂无绑定患者。把你的邀请码发给患者，让他们在用户端「我的医生」输入即可绑定。</p>';
+  document.getElementById('page-doctor').innerHTML = `
+    <div class="doctor-top"><span class="t">${ico('doctor')}医生工作台</span><button onclick="closeDoctor()">退出</button></div>
+    <div class="card">
+      <h2>${escapeHtml(currentDoctor.name)} 医生</h2>
+      <p class="hint">你的邀请码：<b style="color:var(--primary-deep);font-size:16px;">${escapeHtml(currentDoctor.inviteCode||'')}</b><br>发给患者，让他们在用户端「我的医生」里输入即可绑定。</p>
+    </div>
     <div class="stat-row">
-      <div class="stat"><div class="n">${ps.length}</div><div class="l">随访患者</div></div>
+      <div class="stat"><div class="n">${patients.length}</div><div class="l">随访患者</div></div>
       <div class="stat"><div class="n">${high}</div><div class="l">建议就医</div></div>
       <div class="stat"><div class="n">${mid}</div><div class="l">持续监测</div></div>
     </div>
     <div class="card"><h2>患者列表</h2>${list}</div>
     <div class="card"><h2>${ico('book')}资料管理</h2><p class="hint">在后台喂入医学资料，AI 问答将基于这些资料回答</p><button class="btn ghost" onclick="renderDoctorMaterials()">管理资料</button></div>`;
 }
-function renderDoctorPatient(id){
-  const p = DOCTOR_PATIENTS.find(x=>x.id===id);
-  if(!p) return;
-  const m = RISK_META[p.risk];
+async function renderDoctorPatient(pid){
+  const r = await callBackend('getMyPatients', {doctorId: currentDoctor.id});
+  const p = (r.ok && r.patients) ? r.patients.find(x=>x.patientId===pid) : null;
   document.getElementById('page-doctor').innerHTML = `
     <div class="doctor-top"><span class="t">患者详情</span><button onclick="renderDoctorDashboard()">← 返回</button></div>
-    <div class="card">
-      <h2>${p.name}（${p.age}岁）</h2>
-      <div class="risk-badge ${m.cls}"><div class="level">${m.level}</div><div class="desc">${m.advice}</div></div>
-      <div class="metrics">
-        <div class="metric"><div class="num">${p.crit}/3</div><div class="lbl">诊断标准</div></div>
-        <div class="metric"><div class="num">${p.bmi}</div><div class="lbl">BMI</div></div>
-        <div class="metric"><div class="num">${p.last.slice(5)}</div><div class="lbl">最近随访</div></div>
-      </div>
-      <div class="plan-item"><b>月经</b><span>${p.cycle}</span></div>
-      <div class="plan-item"><b>症状</b><span>${p.symptoms}</span></div>
-      <div class="plan-item"><b>随访建议</b><span>${p.note}</span></div>
-      <p class="hint">* 演示数据，仅用于展示医生端形态。</p>
-    </div>`;
+    <div class="card">${p ? renderPatientDetailHTML(p) : '<p class="empty">患者不存在或未绑定</p>'}</div>`;
+}
+function renderPatientDetailHTML(p){
+  const rec = (p.data && p.data.record) || {};
+  const rk = patientRisk(p);
+  const m = RISK_META[rk.risk];
+  const periodMap = {regular:'规律（21–35天）', infrequent:'稀发（>35天）', frequent:'频发（<21天）', amenorrhea:'闭经（≥3个月）', '':'不清楚'};
+  const syms = [];
+  if(rec.acne && rec.acne!=='none') syms.push('痤疮' + ({light:'轻',mid:'中',heavy:'重'}[rec.acne]||''));
+  if(rec.hirsutism==='yes') syms.push('多毛');
+  if(rec.hairLoss && rec.hairLoss!=='no') syms.push('脱发' + (rec.hairLoss==='severe'?'明显':''));
+  return `<h2>${escapeHtml(p.name)}（${rec.age||'?'}岁）</h2>
+    <div class="risk-badge ${m.cls}"><div class="level">${m.level}</div><div class="desc">${m.advice}</div></div>
+    <div class="metrics">
+      <div class="metric"><div class="num">${rk.crit}/3</div><div class="lbl">诊断标准</div></div>
+      <div class="metric"><div class="num">${rec.bmi||'?'}</div><div class="lbl">BMI</div></div>
+      <div class="metric"><div class="num">${rec.waist||'?'}</div><div class="lbl">腰围(cm)</div></div>
+    </div>
+    <div class="plan-item"><b>月经情况</b><span>${periodMap[rec.period]||'未填'}</span></div>
+    <div class="plan-item"><b>症状</b><span>${syms.join('、')||'未记录'}</span></div>
+    <p class="hint">* 以上为患者自行填写的健康档案，仅供随访参考。</p>`;
 }
 
 /* ============ 医患绑定闭环演示 ============ */
