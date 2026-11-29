@@ -610,19 +610,23 @@ function loadDailyArticle(){
 }
 
 /* ============ 渲染：首页（仪表盘） ============ */
-/* ============ 我的医生（患者绑定） ============ */
+/* ============ 我的医生（患者绑定 + 建议） ============ */
 function doctorBindHTML(){
   if(!currentUser) return '';
+  let html = '';
   if(db.myDoctorName){
-    return `<div class="card"><h2>${ico('doctor')}我的医生</h2><p style="font-size:14px;">已绑定医生：<b>${escapeHtml(db.myDoctorName)}</b></p></div>`;
+    html += `<div class="card"><h2>${ico('doctor')}我的医生</h2><p style="font-size:14px;">已绑定医生：<b>${escapeHtml(db.myDoctorName)}</b></p></div>`;
+  } else {
+    html += `<div class="card">
+      <h2>${ico('doctor')}我的医生</h2>
+      <p class="hint">输入医生邀请码，绑定后医生可查看你的健康档案</p>
+      <input id="my-invite" placeholder="医生邀请码（向你的医生索取）">
+      <button class="btn primary" onclick="bindMyDoctor()">绑定医生</button>
+      <p class="hint" id="bind-msg"></p>
+    </div>`;
   }
-  return `<div class="card">
-    <h2>${ico('doctor')}我的医生</h2>
-    <p class="hint">输入医生邀请码，绑定后医生可查看你的健康档案</p>
-    <input id="my-invite" placeholder="医生邀请码（向你的医生索取）">
-    <button class="btn primary" onclick="bindMyDoctor()">绑定医生</button>
-    <p class="hint" id="bind-msg"></p>
-  </div>`;
+  html += `<div class="card" id="advice-card" style="display:none;"><h2>${ico('chat')}医生的建议</h2><div id="advice-list"></div></div>`;
+  return html;
 }
 function bindMyDoctor(){
   if(!currentUser){ alert('请先登录'); return; }
@@ -640,6 +644,28 @@ function bindMyDoctor(){
     }
   });
 }
+function loadDoctorAdvice(){
+  if(!currentUser) return;
+  const card = document.getElementById('advice-card');
+  if(!card) return;
+  // 先校验绑定状态：若医生已移除，清掉本地绑定显示
+  callBackend('getMyDoctor', {patientId: currentUser.id}).then(b=>{
+    if(b.ok && !b.bound && db.myDoctorName){
+      db.myDoctorName = '';
+      save();
+      renderHome();
+      return;
+    }
+    callBackend('getAdvices', {patientId: currentUser.id}).then(d=>{
+      if(!d.ok || !d.advices || !d.advices.length) return;
+      card.style.display = 'block';
+      const list = document.getElementById('advice-list');
+      if(list) list.innerHTML = d.advices.map(a=>
+        `<div class="plan-item"><b>${escapeHtml(a.doctorName)}</b><span>${escapeHtml(a.text)}</span><span style="color:var(--gray);font-size:12px;">${new Date(a.createdAt).toLocaleString()}</span></div>`
+      ).join('');
+    }).catch(()=>{});
+  }).catch(()=>{});
+}
 
 function renderHome(){
   const el = document.getElementById('page-home');
@@ -655,6 +681,7 @@ function renderHome(){
       ${dailyArticleHTML()}
       ${articlesHTML()}`;
     loadDailyArticle();
+    loadDoctorAdvice();
     return;
   }
   const rec = db.record;
@@ -709,6 +736,7 @@ function renderHome(){
     ${dailyArticleHTML()}
     ${articlesHTML()}`;
   loadDailyArticle();
+  loadDoctorAdvice();
 }
 
 /* ============ 渲染：记录 ============ */
@@ -1229,7 +1257,17 @@ async function renderDoctorPatient(pid){
   const p = (r.ok && r.patients) ? r.patients.find(x=>x.patientId===pid) : null;
   document.getElementById('page-doctor').innerHTML = `
     <div class="doctor-top"><span class="t">患者详情</span><button onclick="renderDoctorDashboard()">← 返回</button></div>
-    <div class="card">${p ? renderPatientDetailHTML(p) : '<p class="empty">患者不存在或未绑定</p>'}</div>`;
+    <div class="card">${p ? renderPatientDetailHTML(p) : '<p class="empty">患者不存在或未绑定</p>'}</div>
+    ${p ? `<div class="card">
+      <h2>${ico('chat')}给患者建议</h2>
+      <textarea id="advice-text" rows="3" placeholder="写下你的建议，患者会在首页「医生的建议」里看到…" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font-family:inherit;font-size:14px;"></textarea>
+      <button class="btn primary" style="margin-top:10px;" onclick="sendAdvice('${p.patientId}')">发送建议</button>
+      <p class="hint" id="advice-msg"></p>
+    </div>
+    <div class="card">
+      <button class="btn ghost" onclick="removePatient('${p.patientId}')" style="color:#c0392b;border-color:#e6bcbc;">移除该患者</button>
+      <p class="hint">移除后，你将不再看到 ta 的档案与记录。</p>
+    </div>` : ''}`;
 }
 function renderPatientDetailHTML(p){
   const rec = (p.data && p.data.record) || {};
@@ -1250,6 +1288,23 @@ function renderPatientDetailHTML(p){
     <div class="plan-item"><b>月经情况</b><span>${periodMap[rec.period]||'未填'}</span></div>
     <div class="plan-item"><b>症状</b><span>${syms.join('、')||'未记录'}</span></div>
     <p class="hint">* 以上为患者自行填写的健康档案，仅供随访参考。</p>`;
+}
+function sendAdvice(pid){
+  const ta = document.getElementById('advice-text');
+  const msg = document.getElementById('advice-msg');
+  const text = ((ta && ta.value) || '').trim();
+  if(!text){ alert('请输入建议内容'); return; }
+  callBackend('addAdvice', {doctorId: currentDoctor.id, patientId: pid, text}).then(d=>{
+    if(d.ok){ if(msg) msg.innerHTML = '✅ 已发送，患者首页会看到这条建议'; if(ta) ta.value = ''; }
+    else { if(msg) msg.innerHTML = '❌ ' + (d.error||'发送失败'); }
+  });
+}
+function removePatient(pid){
+  if(!confirm('确定移除该患者吗？移除后你将看不到 ta 的档案与记录。')) return;
+  callBackend('removePatient', {doctorId: currentDoctor.id, patientId: pid}).then(d=>{
+    if(d.ok){ alert('已移除'); renderDoctorDashboard(); }
+    else { alert(d.error||'移除失败'); }
+  });
 }
 
 /* ============ 医患绑定闭环演示 ============ */
