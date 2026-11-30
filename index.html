@@ -389,12 +389,10 @@ textarea:focus{border-color:var(--primary);}
       <button class="subtab active" data-sub="basic" onclick="switchProfileTab('basic')">基础档案</button>
       <button class="subtab" data-sub="dynamic" onclick="switchProfileTab('dynamic')">动态记录</button>
       <button class="subtab" data-sub="lab" onclick="switchProfileTab('lab')">化验单</button>
-      <button class="subtab" data-sub="med" onclick="switchProfileTab('med')">日常管理</button>
     </div>
     <div id="profile-basic"></div>
     <div id="profile-dynamic" class="hidden"></div>
     <div id="profile-lab" class="hidden"></div>
-    <div id="profile-med" class="hidden"></div>
   </section>
   <!-- 问答 -->
   <section id="page-qa" class="hidden"></section>
@@ -786,78 +784,70 @@ function subtypeHTML(){
   </div>`;
 }
 
-function renderHome(){
-  const el = document.getElementById('page-home');
-  if(!db.record){
-    el.innerHTML = `
-      <div class="card" style="text-align:center;padding:32px 16px;">
-        <svg style="width:52px;height:52px;display:inline-block;animation:breathe 4s ease-in-out infinite;" viewBox="0 0 120 120" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="60" cy="57" r="50" stroke="#F3D4DE" stroke-width="4" opacity="0.6"/><path d="M60 86 C45 74 34 60 34 45 C34 35 43 30 50 30 C55 30 59 32 60 36 C61 32 65 30 70 30 C77 30 86 35 86 45 C86 60 75 74 60 86 Z" stroke="#D8A7B1" stroke-width="5"/></svg>
-        <h2 style="margin:12px 0 6px;">欢迎使用「云巢护康」</h2>
-        <p style="color:var(--gray);font-size:14px;">先完善健康档案，我们为您生成个性化的风险分层与管理方案。</p>
-        <button class="btn primary" onclick="showPage('profile')">去填写健康档案</button>
-      </div>
-      ${doctorBindHTML()}
-      ${dailyArticleHTML()}
-      ${articlesHTML()}`;
-    loadDailyArticle();
-    loadDoctorAdvice();
-    return;
-  }
+/* ============ 首页卡片助手 ============ */
+function riskCardHTML(){
+  if(!db.record) return '';
   const rec = db.record;
   const r = calcRisk(rec);
   const meta = RISK_META[r.risk];
-  const items = PLANS[r.risk];
-  const rem = arr('reminders').filter(x=>!x.done).sort((a,b)=>a.date<b.date?-1:1);
+  return `<div class="card">
+    <h2>我的风险评估</h2>
+    <div class="risk-badge ${meta.cls}">
+      <div class="level">${meta.level}</div>
+      <div class="desc">${meta.advice}</div>
+    </div>
+    <div class="metrics">
+      <div class="metric"><div class="num">${r.crit}/3</div><div class="lbl">诊断标准</div></div>
+      <div class="metric"><div class="num">${rec.bmi}</div><div class="lbl">BMI</div></div>
+      <div class="metric"><div class="num">${METAB_META[r.metabolic]}</div><div class="lbl">代谢情况</div></div>
+    </div>
+    <p class="hint">* 结果基于档案与鹿特丹标准（三选二）简化计算，仅供参考。</p>
+  </div>`;
+}
+function reminderCardHTML(){
+  const reminders = arr('reminders');
+  const rList = reminders.slice().sort((a,b)=>a.date<b.date?-1:1).map((x,i)=>{
+    const d=daysUntil(x.date);
+    const cls=d<0?'due':(d<=7?'soon':'ok');
+    const txt=d<0?'已过期':(d===0?'今天':d+' 天后');
+    return `<div class="rem-item"><span class="lbl">${x.label||'复诊'}</span><span style="color:var(--gray);font-size:12px;">${x.date}</span><span class="count ${cls}">${txt}</span><button class="btn mini" onclick="delReminder(${i})">×</button></div>`;
+  }).join('') || '<p class="empty">暂无提醒</p>';
+  return `<div class="card">
+    <h2>${ico('bell')}复诊 / 复查提醒</h2>
+    <div style="display:flex;gap:8px;"><input type="text" id="r-label" placeholder="提醒内容（如：复查性激素）" style="flex:1;"></div>
+    <div style="display:flex;gap:8px;margin-top:8px;"><input type="date" id="r-date" value="${addDays(todayStr(),90)}"><button class="btn primary mini" style="margin:0;" onclick="addReminder()">添加</button></div>
+    <h3>我的提醒</h3>
+    ${rList}
+  </div>`;
+}
+function historyCardHTML(){
   const his = arr('history').slice().reverse().slice(0,5);
+  if(!his.length) return '';
+  return `<div class="card"><h2>${ico('chart')}历史评估</h2>` + his.map(h=>{
+    const m = RISK_META[h.risk]||RISK_META.low;
+    return `<div class="rec-row"><span class="d">${h.date}</span><span class="v">${m.level}</span><span class="v">BMI ${h.bmi||'-'}</span></div>`;
+  }).join('') + `</div>`;
+}
 
-  let remHtml = '';
-  if(rem.length){
-    remHtml = `<div class="card"><h2>${ico('bell')}复诊提醒</h2>` + rem.slice(0,3).map(x=>{
-      const d = daysUntil(x.date);
-      const cls = d<0 ? 'due' : (d<=7 ? 'soon' : 'ok');
-      const txt = d<0 ? '已过期' : (d===0 ? '今天' : d+' 天后');
-      return `<div class="rem-item"><span class="lbl">${x.label||'复诊'}</span><span style="color:var(--gray);font-size:12px;">${x.date}</span><span class="count ${cls}">${txt}</span></div>`;
-    }).join('') + `</div>`;
-  }
-
-  let hisHtml = '';
-  if(his.length){
-    hisHtml = `<div class="card"><h2>${ico('chart')}历史评估</h2>` + his.map(h=>{
-      const m = RISK_META[h.risk]||RISK_META.low;
-      return `<div class="rec-row"><span class="d">${h.date}</span><span class="v">${m.level}</span><span class="v">BMI ${h.bmi||'-'}</span></div>`;
-    }).join('') + `</div>`;
-  }
-
+/* ============ 首页：欢迎 + 今日科普 + 日常管理 ============ */
+function renderHome(){
+  const el = document.getElementById('page-home');
+  const noRec = !db.record;
   el.innerHTML = `
-    <div class="card">
-      <h2>我的风险评估</h2>
-      <div class="risk-badge ${meta.cls}">
-        <div class="level">${meta.level}</div>
-        <div class="desc">${meta.advice}</div>
-      </div>
-      <div class="metrics">
-        <div class="metric"><div class="num">${r.crit}/3</div><div class="lbl">诊断标准</div></div>
-        <div class="metric"><div class="num">${rec.bmi}</div><div class="lbl">BMI</div></div>
-        <div class="metric"><div class="num">${METAB_META[r.metabolic]}</div><div class="lbl">代谢情况</div></div>
-      </div>
-      <p class="hint">* 结果基于档案与鹿特丹标准（三选二）简化计算，仅供参考。</p>
-      <button class="btn ghost" onclick="showPage('profile')">修改健康档案</button>
+    <div class="card" style="text-align:center;padding:26px 16px;">
+      <svg style="width:52px;height:52px;display:inline-block;animation:breathe 4s ease-in-out infinite;" viewBox="0 0 120 120" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="60" cy="57" r="50" stroke="#F3D4DE" stroke-width="4" opacity="0.6"/><path d="M60 86 C45 74 34 60 34 45 C34 35 43 30 50 30 C55 30 59 32 60 36 C61 32 65 30 70 30 C77 30 86 35 86 45 C86 60 75 74 60 86 Z" stroke="#D8A7B1" stroke-width="5"/></svg>
+      <h2 style="margin:12px 0 6px;">欢迎使用云巢护康</h2>
+      <p style="color:var(--gray);font-size:14px;">${noRec ? '先完善健康档案，我们为您生成个性化的风险分层与管理方案。' : 'PMOS 全周期健康管理 · 记录 · 评估 · 干预 · 随访'}</p>
+      ${noRec ? `<button class="btn primary" onclick="showPage('profile')">去填写健康档案</button>` : ''}
     </div>
-
-    ${subtypeHTML()}
-
-    <div class="card">
-      <h2>${ico('heart')}我的管理方案</h2>
-      ${items.map(i=>`<div class="plan-item"><b>${i.t}</b><span>${i.d}</span></div>`).join('')}
-      <p class="hint">* 每日打卡请到「智能建档 → 日常管理」。</p>
-    </div>
-    ${remHtml}
-    ${hisHtml}
-    ${doctorBindHTML()}
     ${dailyArticleHTML()}
-    ${articlesHTML()}`;
+    ${articlesHTML()}
+    ${planCheckHTML()}
+    ${medSectionHTML()}
+    ${followupSectionHTML()}
+    ${reminderCardHTML()}
+    ${historyCardHTML()}`;
   loadDailyArticle();
-  loadDoctorAdvice();
 }
 
 /* ============ 渲染：记录 ============ */
@@ -1130,18 +1120,7 @@ function renderTrack(){
       ${sList}
     </div>
 
-    <div class="card">
-      <h2>${ico('bell')}复诊 / 复查提醒</h2>
-      <div style="display:flex;gap:8px;">
-        <input type="text" id="r-label" placeholder="提醒内容（如：复查性激素）" style="flex:1;">
-      </div>
-      <div style="display:flex;gap:8px;margin-top:8px;">
-        <input type="date" id="r-date" value="${addDays(todayStr(),90)}">
-        <button class="btn primary mini" style="margin:0;" onclick="addReminder()">添加</button>
-      </div>
-      <h3>我的提醒</h3>
-      ${rList}
-    </div>`;
+    `;
 }
 
 function addCycle(){
@@ -1186,13 +1165,13 @@ function addReminder(){
   const d = document.getElementById('r-date').value;
   if(!d) return;
   arr('reminders').push({date:d, label:label, done:false});
-  save(); renderTrack();
+  save(); renderHome();
 }
 function delReminder(i){
   const list = arr('reminders').slice().sort((a,b)=>a.date<b.date?-1:1);
   list.splice(i,1);
   db.reminders = list;
-  save(); renderTrack();
+  save(); renderHome();
 }
 
 /* ============ 渲染：智能建档（基础档案 + 动态记录） ============ */
@@ -1207,12 +1186,11 @@ function switchProfileTab(name){
   document.querySelectorAll('.subtab').forEach(b=>{
     b.classList.toggle('active', b.dataset.sub===name);
   });
-  ['basic','dynamic','lab','med'].forEach(n=>{
+  ['basic','dynamic','lab'].forEach(n=>{
     const el = document.getElementById('profile-'+n);
     if(el) el.classList.toggle('hidden', n!==name);
   });
   if(name==='lab') renderLab();
-  if(name==='med') renderMed();
 }
 function renderLab(){
   const el = document.getElementById('profile-lab');
@@ -1289,8 +1267,10 @@ function renderMe(){
       <div class="me-row" onclick="setMeEdit('phone')"><span>手机号</span><span class="me-val">${maskPhone(u.phone)} ›</span></div>
       <div class="me-row" onclick="setMeEdit('password')"><span>修改密码</span><span class="me-val">›</span></div>
     </div>
+    ${doctorBindHTML()}
     <button class="btn ghost" onclick="logoutUser()">退出登录</button>
     <p class="hint" style="text-align:center;margin:10px 0;">手机号是你的登录账号</p>`;
+  loadDoctorAdvice();
 }
 
 function saveMe(type){
@@ -1413,6 +1393,8 @@ function renderRecord(){
   const chk = (key,val)=> v(key)==val ? 'checked' : '';
 
   el.innerHTML = `
+    ${riskCardHTML()}
+    ${subtypeHTML()}
     ${bodyAnalysisHTML()}
     <div class="card">
       <h2>基础档案</h2>
