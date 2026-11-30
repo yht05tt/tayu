@@ -321,8 +321,6 @@ textarea:focus{border-color:var(--primary);}
         <div class="about-card"><h3>团队介绍</h3><p>创始人毕业于基础医学专业，负责医学规则与内容；技术合伙人负责产品研发；并邀请妇产科、内分泌科医生担任医学顾问。</p></div>
       </div>
     </div>
-    <div class="doctor-entry" onclick="openDoctor()"><svg class="h-ico" style="width:15px;height:15px;vertical-align:-2px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v3a5 5 0 0010 0V2"/><path d="M4 2H2v3a2 2 0 002 2h1"/><path d="M14 2h2v3a2 2 0 01-2 2h-1"/><path d="M9 12v3a4 4 0 008 0v-3"/></svg>医生端演示入口 →</div>
-    <div class="doctor-entry" onclick="openDemo()"><svg class="h-ico" style="width:15px;height:15px;vertical-align:-2px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>医患绑定闭环演示 →</div>
     <p class="land-foot">本工具仅为健康科普辅助工具，不能替代线下医师面诊，存在异常请及时就医</p>
   </section>
   <!-- 首页 -->
@@ -340,8 +338,6 @@ textarea:focus{border-color:var(--primary);}
   <section id="page-qa" class="hidden"></section>
   <!-- 医生端 -->
   <section id="page-doctor" class="hidden"></section>
-  <!-- 医患绑定演示 -->
-  <section id="page-demo" class="hidden"></section>
 </main>
 
 <!-- 底部导航 -->
@@ -370,9 +366,13 @@ textarea:focus{border-color:var(--primary);}
 <div id="login-modal" class="modal-mask hidden">
   <div class="modal">
     <h3>登录 / 注册</h3>
-    <p style="font-size:13px;">输入姓名和密码。首次使用会自动注册为患者，档案与记录将同步到云端。</p>
-    <label class="f">姓名</label>
-    <input type="text" id="login-name" placeholder="你的姓名 / 昵称">
+    <p style="font-size:13px;">手机号即账号。首次使用自动注册，档案与记录同步到云端。</p>
+    <div style="display:flex;gap:8px;margin-bottom:14px;">
+      <button id="tab-patient" onclick="switchLoginRole('patient')" style="flex:1;padding:9px;border-radius:8px;border:1px solid #D8A7B1;background:#D8A7B1;color:#fff;font-size:14px;cursor:pointer;">普通用户</button>
+      <button id="tab-doctor" onclick="switchLoginRole('doctor')" style="flex:1;padding:9px;border-radius:8px;border:1px solid #F3D4DE;background:#fff;color:#8A7078;font-size:14px;cursor:pointer;">医生</button>
+    </div>
+    <label class="f">手机号</label>
+    <input type="tel" id="login-phone" maxlength="11" placeholder="请输入手机号">
     <label class="f">密码</label>
     <input type="password" id="login-pwd" placeholder="设置 / 输入密码">
     <button class="btn primary" onclick="doLogin()">登录 / 注册</button>
@@ -384,7 +384,7 @@ textarea:focus{border-color:var(--primary);}
 /* ============ 数据存储 ============ */
 const KEY = 'sheyu_v2';
 let db = load();
-let currentUser = null;
+let currentUser = (()=>{ try{ return JSON.parse(localStorage.getItem('sheyu_user')) || null; }catch(e){ return null; } })();
 function load(){ try{ return JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ return {}; } }
 function save(){
   localStorage.setItem(KEY, JSON.stringify(db));
@@ -911,6 +911,26 @@ function switchProfileTab(name){
   document.getElementById('profile-dynamic').classList.toggle('hidden', name!=='dynamic');
 }
 
+/* ============ 账号信息 ============ */
+function accountInfoHTML(){
+  if(!currentUser){
+    return `<div class="card"><h2>账号信息</h2><p class="hint">未登录。</p></div>`;
+  }
+  return `<div class="card">
+    <h2>账号信息</h2>
+    <div class="plan-item"><b>手机号（账号）</b><span>${escapeHtml(currentUser.phone || '-')}</span></div>
+    <div class="plan-item"><b>姓名</b><span>${escapeHtml(currentUser.name)}</span></div>
+    <button class="btn ghost" onclick="logoutUser()">退出登录</button>
+  </div>`;
+}
+function logoutUser(){
+  if(!confirm('确定退出登录吗？')) return;
+  localStorage.removeItem('sheyu_user');
+  currentUser = null;
+  currentDoctor = null;
+  showLanding();
+}
+
 /* ============ 渲染：档案表单 ============ */
 function renderRecord(){
   const el = document.getElementById('profile-basic');
@@ -920,6 +940,7 @@ function renderRecord(){
   const chk = (key,val)=> v(key)==val ? 'checked' : '';
 
   el.innerHTML = `
+    ${accountInfoHTML()}
     <div class="card">
       <h2>基础档案</h2>
       <p class="hint">填写您的基础健康信息，用于评估参考，无需频繁修改</p>
@@ -1183,39 +1204,18 @@ function openDoctor(){
   PAGES.forEach(p=>{ document.getElementById('page-'+p).classList.add('hidden'); });
   document.getElementById('page-doctor').classList.remove('hidden');
   if(currentDoctor){ renderDoctorDashboard(); }
-  else { renderDoctorLogin(); }
+  else {
+    // 未登录：弹登录框（预选「医生」）
+    document.getElementById('page-doctor').classList.add('hidden');
+    showLanding();
+    loginRole = 'doctor';
+    switchLoginRole('doctor');
+    document.getElementById('login-modal').classList.remove('hidden');
+  }
 }
 function closeDoctor(){
   document.getElementById('page-doctor').classList.add('hidden');
   showLanding();
-}
-function renderDoctorLogin(){
-  document.getElementById('page-doctor').innerHTML = `
-    <div class="doctor-top"><span class="t">${ico('doctor')}云巢护康 · 医生端</span><button onclick="closeDoctor()">← 返回</button></div>
-    <div class="card">
-      <h2>医生登录 / 注册</h2>
-      <p class="hint">医生登录后，只能看到绑定到你的患者。首次使用自动注册为医生。</p>
-      <label class="f">姓名</label>
-      <input id="doc-name" placeholder="医生姓名">
-      <label class="f">密码</label>
-      <input id="doc-pwd" type="password" placeholder="密码">
-      <button class="btn primary" onclick="doctorLogin()">登录 / 注册</button>
-      <p class="hint" id="doc-login-msg"></p>
-    </div>`;
-}
-async function doctorLogin(){
-  const name = document.getElementById('doc-name').value.trim();
-  const pwd = document.getElementById('doc-pwd').value;
-  const msg = document.getElementById('doc-login-msg');
-  if(!name || !pwd){ alert('请填写姓名和密码'); return; }
-  let r = await callBackend('login', {name, password: pwd});
-  if(!r.ok){
-    r = await callBackend('register', {name, role:'doctor', password: pwd});
-    if(!r.ok){ msg.innerHTML = '❌ ' + (r.error||'登录失败'); return; }
-  }
-  if(r.user.role !== 'doctor'){ msg.innerHTML = '❌ 该账号是患者账号，无法登录医生端'; return; }
-  currentDoctor = r.user;
-  renderDoctorDashboard();
 }
 function patientRisk(p){
   const rec = (p.data && p.data.record) || {};
@@ -1307,21 +1307,6 @@ function removePatient(pid){
   });
 }
 
-/* ============ 医患绑定闭环演示 ============ */
-const demoState = { patientId:'', doctorId:'', inviteCode:'' };
-function openDemo(){
-  document.getElementById('page-landing').classList.add('hidden');
-  document.querySelector('.topbar').classList.add('hidden');
-  document.querySelector('.nav').classList.add('hidden');
-  PAGES.forEach(p=>{ document.getElementById('page-'+p).classList.add('hidden'); });
-  document.getElementById('page-doctor').classList.add('hidden');
-  document.getElementById('page-demo').classList.remove('hidden');
-  renderDemo();
-}
-function closeDemo(){
-  document.getElementById('page-demo').classList.add('hidden');
-  showLanding();
-}
 async function callBackend(action, payload){
   const r = await fetch('/api/backend', {
     method: 'POST',
@@ -1330,92 +1315,44 @@ async function callBackend(action, payload){
   });
   return r.json();
 }
-function renderDemo(){
-  document.getElementById('page-demo').innerHTML = `
-    <div class="doctor-top"><span class="t">🔗 医患绑定闭环演示</span><button onclick="closeDemo()">← 返回</button></div>
-    <div class="card"><p class="hint">演示真实后端：注册 → 绑定 → 医生只看自己的患者。数据存 Netlify Blobs，跨设备共享。</p></div>
-    <div class="card">
-      <h2>① 注册患者</h2>
-      <div class="row2"><input id="p-name" placeholder="患者姓名"><input id="p-pwd" type="password" placeholder="密码"></div>
-      <button class="btn primary" onclick="demoRegisterPatient()">注册患者</button>
-      <p class="hint" id="p-result"></p>
-    </div>
-    <div class="card">
-      <h2>② 注册医生</h2>
-      <div class="row2"><input id="d-name" placeholder="医生姓名"><input id="d-pwd" type="password" placeholder="密码"></div>
-      <button class="btn primary" onclick="demoRegisterDoctor()">注册医生</button>
-      <p class="hint" id="d-result"></p>
-    </div>
-    <div class="card">
-      <h2>③ 患者绑定医生</h2>
-      <input id="bind-pid" placeholder="患者ID（注册后自动填入）">
-      <input id="bind-code" style="margin-top:8px;" placeholder="医生邀请码（注册后自动填入）">
-      <button class="btn primary" onclick="demoBind()">绑定</button>
-      <p class="hint" id="bind-result"></p>
-    </div>
-    <div class="card">
-      <h2>④ 医生查看自己的患者</h2>
-      <input id="doc-id" placeholder="医生ID（注册后自动填入）">
-      <button class="btn primary" onclick="demoViewPatients()">查看我的患者</button>
-      <div id="doc-result"></div>
-    </div>`;
-}
-function demoRegisterPatient(){
-  callBackend('register', {name: document.getElementById('p-name').value, role:'patient', password: document.getElementById('p-pwd').value}).then(d=>{
-    const el = document.getElementById('p-result');
-    if(d.ok){
-      demoState.patientId = d.user.id;
-      document.getElementById('bind-pid').value = d.user.id;
-      el.innerHTML = '✅ 患者已注册，ID 已自动填入 ③';
-    } else { el.innerHTML = '❌ ' + (d.error||'失败'); }
-  });
-}
-function demoRegisterDoctor(){
-  callBackend('register', {name: document.getElementById('d-name').value, role:'doctor', password: document.getElementById('d-pwd').value}).then(d=>{
-    const el = document.getElementById('d-result');
-    if(d.ok){
-      demoState.doctorId = d.user.id;
-      demoState.inviteCode = d.user.inviteCode;
-      document.getElementById('bind-code').value = d.user.inviteCode;
-      document.getElementById('doc-id').value = d.user.id;
-      el.innerHTML = '✅ 医生已注册，邀请码：' + d.user.inviteCode + '（已自动填入 ③④）';
-    } else { el.innerHTML = '❌ ' + (d.error||'失败'); }
-  });
-}
-function demoBind(){
-  callBackend('bind', {patientId: document.getElementById('bind-pid').value, inviteCode: document.getElementById('bind-code').value}).then(d=>{
-    const el = document.getElementById('bind-result');
-    if(d.ok){ el.innerHTML = '✅ 已绑定到医生：' + d.doctorName; }
-    else { el.innerHTML = '❌ ' + (d.error||'失败'); }
-  });
-}
-function demoViewPatients(){
-  callBackend('getMyPatients', {doctorId: document.getElementById('doc-id').value}).then(d=>{
-    const el = document.getElementById('doc-result');
-    if(!d.ok){ el.innerHTML = '<p class="hint">❌ ' + (d.error||'失败') + '</p>'; return; }
-    if(!d.patients.length){ el.innerHTML = '<p class="empty">暂无绑定到你的患者（换个医生ID试试，验证权限隔离）</p>'; return; }
-    el.innerHTML = d.patients.map(p=>`<div class="mat-item"><span class="t">${escapeHtml(p.name)}</span><span class="meta">记录 ${p.records.length} 条</span></div>`).join('');
-  });
-}
 
-/* ============ 用户登录 / 注册 ============ */
+
+/* ============ 用户登录 / 注册（手机号 + 密码，普通/医生） ============ */
+let loginRole = 'patient';
+function switchLoginRole(role){
+  loginRole = role;
+  const on = 'flex:1;padding:9px;border-radius:8px;border:1px solid #D8A7B1;background:#D8A7B1;color:#fff;font-size:14px;cursor:pointer;';
+  const off = 'flex:1;padding:9px;border-radius:8px;border:1px solid #F3D4DE;background:#fff;color:#8A7078;font-size:14px;cursor:pointer;';
+  const p = document.getElementById('tab-patient');
+  const d = document.getElementById('tab-doctor');
+  if(p) p.style.cssText = role === 'patient' ? on : off;
+  if(d) d.style.cssText = role === 'doctor' ? on : off;
+}
 async function doLogin(){
-  const name = document.getElementById('login-name').value.trim();
+  const phone = document.getElementById('login-phone').value.trim();
   const pwd = document.getElementById('login-pwd').value;
-  if(!name || !pwd){ alert('请填写姓名和密码'); return; }
-  let r = await callBackend('login', {name, password: pwd});
+  if(!/^1[3-9]\d{9}$/.test(phone)){ alert('请输入正确的 11 位手机号'); return; }
+  if(!pwd){ alert('请输入密码'); return; }
+  let r = await callBackend('login', {phone, password: pwd});
   if(!r.ok){
-    r = await callBackend('register', {name, role:'patient', password: pwd});
+    r = await callBackend('register', {phone, password: pwd, role: loginRole});
     if(!r.ok){ alert(r.error || '登录失败'); return; }
   }
-  currentUser = r.user;
-  const d = await callBackend('getUserData', {patientId: r.user.id});
-  if(d.ok && d.data && Object.keys(d.data).length){
-    db = d.data;
-    save();
+  if(r.user.role !== loginRole){
+    alert(loginRole === 'doctor' ? '该账号不是医生账号，请切换到「普通用户」登录' : '该账号是医生账号，请切换到「医生」登录');
+    return;
   }
+  localStorage.setItem('sheyu_user', JSON.stringify(r.user));
   document.getElementById('login-modal').classList.add('hidden');
-  renderHome();
+  if(loginRole === 'doctor'){
+    currentDoctor = r.user;
+    openDoctor();
+  } else {
+    currentUser = r.user;
+    const d = await callBackend('getUserData', {patientId: r.user.id});
+    if(d.ok && d.data && Object.keys(d.data).length){ db = d.data; save(); }
+    renderHome();
+  }
 }
 function cancelLogin(){
   document.getElementById('login-modal').classList.add('hidden');
@@ -1427,11 +1364,14 @@ function showLanding(){
   document.querySelector('.nav').classList.add('hidden');
   PAGES.forEach(p=>{ document.getElementById('page-'+p).classList.add('hidden'); });
   document.getElementById('page-doctor').classList.add('hidden');
-  document.getElementById('page-demo').classList.add('hidden');
   document.getElementById('page-landing').classList.remove('hidden');
 }
 function enterTrial(){
   document.getElementById('page-landing').classList.add('hidden');
+  if(currentDoctor){
+    openDoctor();
+    return;
+  }
   document.querySelector('.topbar').classList.remove('hidden');
   document.querySelector('.nav').classList.remove('hidden');
   showPage('home');
@@ -1439,7 +1379,14 @@ function enterTrial(){
     document.getElementById('login-modal').classList.remove('hidden');
   }
 }
-function boot(){ showLanding(); }
+function boot(){
+  showLanding();
+  // 恢复登录状态：医生账号进医生端
+  if(currentUser && currentUser.role === 'doctor'){
+    currentDoctor = currentUser;
+    currentUser = null;
+  }
+}
 boot();
 </script>
 </body>
