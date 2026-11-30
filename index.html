@@ -254,8 +254,9 @@ textarea:focus{border-color:var(--primary);}
 .doc-card .risk{display:inline-block;font-size:12px;padding:2px 10px;border-radius:20px;white-space:nowrap;}
 
 /* 智能建档子标签 */
-.subtab-bar{display:flex;gap:10px;padding:12px 16px 2px;}
-.subtab{flex:1;padding:10px 0;border:1px solid var(--line);background:var(--card);color:var(--gray);font-size:14px;cursor:pointer;border-radius:12px;}
+.subtab-bar{display:flex;gap:8px;padding:12px 16px 4px;overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+.subtab-bar::-webkit-scrollbar{display:none;}
+.subtab{flex:0 0 auto;padding:9px 16px;border:1px solid var(--line);background:var(--card);color:var(--gray);font-size:13px;cursor:pointer;border-radius:10px;white-space:nowrap;}
 .subtab.active{background:linear-gradient(135deg,var(--primary-deep),var(--primary));color:#fff;font-weight:600;border-color:transparent;}
 
 /* 科普折叠 */
@@ -387,9 +388,13 @@ textarea:focus{border-color:var(--primary);}
     <div class="subtab-bar">
       <button class="subtab active" data-sub="basic" onclick="switchProfileTab('basic')">基础档案</button>
       <button class="subtab" data-sub="dynamic" onclick="switchProfileTab('dynamic')">动态记录</button>
+      <button class="subtab" data-sub="lab" onclick="switchProfileTab('lab')">化验单</button>
+      <button class="subtab" data-sub="med" onclick="switchProfileTab('med')">日常管理</button>
     </div>
     <div id="profile-basic"></div>
     <div id="profile-dynamic" class="hidden"></div>
+    <div id="profile-lab" class="hidden"></div>
+    <div id="profile-med" class="hidden"></div>
   </section>
   <!-- 问答 -->
   <section id="page-qa" class="hidden"></section>
@@ -844,7 +849,7 @@ function renderHome(){
     <div class="card">
       <h2>${ico('heart')}我的管理方案</h2>
       ${items.map(i=>`<div class="plan-item"><b>${i.t}</b><span>${i.d}</span></div>`).join('')}
-      <p class="hint">* 本方案为通用健康管理建议，具体请遵医嘱。</p>
+      <p class="hint">* 每日打卡请到「智能建档 → 日常管理」。</p>
     </div>
     ${remHtml}
     ${hisHtml}
@@ -915,7 +920,7 @@ function saveLabs(){
     if(el && el.value !== '') labs[item.k] = parseFloat(el.value);
   });
   db.labs = labs;
-  save(); renderTrack();
+  save(); renderLab();
   alert('化验数值已保存并解读');
 }
 function copyDoctorSummary(){
@@ -957,15 +962,15 @@ function addMed(){
   const name = document.getElementById('med-name').value.trim();
   if(!name){ alert('请输入药名'); return; }
   arr('meds').push({name, dose: document.getElementById('med-dose').value.trim(), freq: document.getElementById('med-freq').value.trim()});
-  save(); renderTrack();
+  save(); renderMed();
 }
-function delMed(i){ arr('meds').splice(i,1); save(); renderTrack(); }
+function delMed(i){ arr('meds').splice(i,1); save(); renderMed(); }
 function toggleMed(i){
   const today = todayStr();
   const checks = arr('medChecks');
   const idx = checks.findIndex(c=>c.date === today && c.idx === i);
   if(idx >= 0) checks.splice(idx,1); else checks.push({date: today, idx: i});
-  save(); renderTrack();
+  save(); renderMed();
 }
 
 /* ============ 随访 / 复查计划 ============ */
@@ -992,7 +997,7 @@ function genFollowup(){
     const dt = addDays(todayStr(), m*30);
     if(!rem.some(x=>x.date === dt && x.label === '随访复查')) rem.push({date: dt, label: '随访复查', done: false});
   });
-  save(); renderTrack();
+  save(); renderMed();
   alert('随访计划已生成，可在「复诊提醒」中查看');
 }
 
@@ -1019,7 +1024,7 @@ function toggleCheck(key){
   const checks = arr('planChecks');
   const idx = checks.findIndex(c=>c.key === key);
   if(idx >= 0) checks.splice(idx,1); else checks.push({key: key, date: todayStr()});
-  save(); renderTrack();
+  save(); renderMed();
 }
 
 function renderTrack(){
@@ -1136,12 +1141,7 @@ function renderTrack(){
       </div>
       <h3>我的提醒</h3>
       ${rList}
-    </div>
-
-    ${planCheckHTML()}
-    ${labSectionHTML()}
-    ${medSectionHTML()}
-    ${followupSectionHTML()}`;
+    </div>`;
 }
 
 function addCycle(){
@@ -1207,8 +1207,20 @@ function switchProfileTab(name){
   document.querySelectorAll('.subtab').forEach(b=>{
     b.classList.toggle('active', b.dataset.sub===name);
   });
-  document.getElementById('profile-basic').classList.toggle('hidden', name!=='basic');
-  document.getElementById('profile-dynamic').classList.toggle('hidden', name!=='dynamic');
+  ['basic','dynamic','lab','med'].forEach(n=>{
+    const el = document.getElementById('profile-'+n);
+    if(el) el.classList.toggle('hidden', n!==name);
+  });
+  if(name==='lab') renderLab();
+  if(name==='med') renderMed();
+}
+function renderLab(){
+  const el = document.getElementById('profile-lab');
+  if(el) el.innerHTML = labSectionHTML();
+}
+function renderMed(){
+  const el = document.getElementById('profile-med');
+  if(el) el.innerHTML = planCheckHTML() + medSectionHTML() + followupSectionHTML();
 }
 
 /* ============ 我的（账号设置） ============ */
