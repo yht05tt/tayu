@@ -267,14 +267,38 @@ textarea:focus{border-color:var(--primary);}
 .art .art-body{padding:2px 14px 12px;font-size:13.5px;color:var(--dark);line-height:1.7;}
 .art .art-body p{margin:8px 0;}
 
-/* 身体情况分析 */
-.body-wrap{display:flex;gap:12px;align-items:center;margin-top:10px;}
-.body-svg{width:132px;height:auto;flex-shrink:0;}
-.body-legend{flex:1;min-width:0;}
-.body-li{display:flex;align-items:center;gap:7px;padding:4px 0;font-size:13px;}
-.body-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
-.body-name{color:var(--gray);flex:1;}
-.body-val{font-weight:600;white-space:nowrap;}
+/* 体型 / 身体状态分析 */
+.body-wrap{display:flex;gap:14px;align-items:center;margin-top:6px;}
+.body-svg{width:118px;height:auto;flex-shrink:0;}
+.body-info{flex:1;min-width:0;}
+.body-status{font-size:22px;font-weight:700;margin-bottom:2px;}
+.body-bmi{font-size:15px;color:var(--dark);margin-bottom:6px;}
+.body-bmi b{font-size:20px;color:var(--primary-deep);}
+.body-tip{font-size:13px;color:var(--gray);line-height:1.6;margin-bottom:4px;}
+.body-waist{font-size:13px;color:var(--dark);margin-bottom:4px;}
+.body-bar{margin-top:8px;}
+.body-bar-track{position:relative;height:6px;border-radius:3px;background:linear-gradient(90deg,#8FB4D9,#6FB08A,#D9A441,#E08A5F,#C0392B);}
+.body-bar-dot{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid var(--dark);transform:translate(-50%,-50%);}
+.body-bar-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--gray);margin-top:5px;}
+.body-note{font-size:11px;color:#B0A0A6;margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);}
+
+/* 我的 */
+.me-header{text-align:center;padding:26px 16px;}
+.me-avatar{width:64px;height:64px;border-radius:50%;background:var(--primary);color:#fff;font-size:26px;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;}
+.me-name{font-size:19px;font-weight:700;color:var(--dark);}
+.me-phone{font-size:13px;color:var(--gray);margin-top:3px;}
+.me-row{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--dark);cursor:pointer;}
+.me-row:last-child{border-bottom:none;}
+.me-val{color:var(--gray);font-size:13px;}
+
+/* 亚型评估 */
+.sub-type{border:1.5px solid;border-radius:12px;padding:12px 14px;margin:8px 0 10px;background:#FFF7FA;}
+.sub-name{font-size:18px;font-weight:700;margin-bottom:2px;}
+.sub-desc{font-size:13px;color:var(--gray);}
+.sub-ev{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13px;}
+.sub-ev:last-child{border-bottom:none;}
+.sub-ev-k{color:var(--gray);}
+.sub-ev-v{color:var(--dark);font-weight:600;text-align:right;}
 </style>
 </head>
 <body>
@@ -345,6 +369,8 @@ textarea:focus{border-color:var(--primary);}
   </section>
   <!-- 问答 -->
   <section id="page-qa" class="hidden"></section>
+  <!-- 我的 -->
+  <section id="page-me" class="hidden"></section>
   <!-- 医生端 -->
   <section id="page-doctor" class="hidden"></section>
 </main>
@@ -354,6 +380,7 @@ textarea:focus{border-color:var(--primary);}
   <button data-page="home" class="active"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 001 1h12a1 1 0 001-1V9.5"/></svg></span>首页</button>
   <button data-page="profile"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3a1 1 0 011-1h4a1 1 0 011 1v1"/><path d="M9 11h6M9 15h6"/></svg></span>智能建档</button>
   <button data-page="qa"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 01-8.5 8.5 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8A8.5 8.5 0 0112.5 3h.5a8.48 8.48 0 018 8v.5z"/></svg></span>问答</button>
+  <button data-page="me"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>我的</button>
 </nav>
 
 <!-- 首次同意弹窗 -->
@@ -446,7 +473,7 @@ function declineConsent(){
 }
 
 /* ============ 导航 ============ */
-const PAGES = ['home','profile','qa'];
+const PAGES = ['home','profile','qa','me'];
 function showPage(name){
   PAGES.forEach(p=>{
     document.getElementById('page-'+p).classList.toggle('hidden', p!==name);
@@ -457,6 +484,7 @@ function showPage(name){
   if(name==='home') renderHome();
   if(name==='profile') renderProfile();
   if(name==='qa') renderQA();
+  if(name==='me') renderMe();
 }
 document.querySelectorAll('.nav button').forEach(b=>{
   b.addEventListener('click', ()=>showPage(b.dataset.page));
@@ -676,6 +704,57 @@ function loadDoctorAdvice(){
   }).catch(()=>{});
 }
 
+/* ============ PMOS 亚型辅助评估（鹿特丹 4 型） ============ */
+function subtypeHTML(){
+  const rec = db.record;
+  if(!rec) return '';
+  const ha = rec.hirsutism === 'yes' || rec.hairLoss === 'yes' || rec.hairLoss === 'severe' || rec.acne === 'mid' || rec.acne === 'heavy';
+  const oa = rec.period === 'infrequent' || rec.period === 'frequent' || rec.period === 'amenorrhea';
+  const pcom = rec.pcom === 'yes';
+
+  const haSigns = [];
+  if(rec.hirsutism === 'yes') haSigns.push('多毛');
+  if(rec.hairLoss === 'yes' || rec.hairLoss === 'severe') haSigns.push('脱发');
+  if(rec.acne === 'mid' || rec.acne === 'heavy') haSigns.push('痤疮');
+  const oaText = {infrequent:'月经稀发', frequent:'月经频发', amenorrhea:'闭经'}[rec.period] || '';
+
+  let typeKey = '';
+  if(ha && oa && pcom) typeKey = 'A';
+  else if(ha && oa) typeKey = 'B';
+  else if(ha && pcom) typeKey = 'C';
+  else if(oa && pcom) typeKey = 'D';
+
+  const TYPES = {
+    A: {n:'A 型 · 经典型', d:'高雄激素 + 排卵障碍 + 卵巢多囊样改变', c:'#C0392B'},
+    B: {n:'B 型（高雄激素型）', d:'高雄激素 + 排卵障碍（无 PCOM）', c:'#E08A5F'},
+    C: {n:'C 型（排卵正常型）', d:'高雄激素 + PCOM（月经正常）', c:'#D9A441'},
+    D: {n:'D 型（无高雄激素型）', d:'排卵障碍 + PCOM（无高雄激素表现）', c:'#6FB08A'},
+  };
+  const t = typeKey ? TYPES[typeKey] : {n:'未达到分型条件', d:'需在「高雄激素 / 排卵障碍 / PCOM」中满足两项及以上', c:'#8A7078'};
+
+  const bmi = parseFloat(rec.bmi) || 0;
+  const met = bmi >= 24 || rec.insulin === 'yes' || rec.glucose === 'high' || rec.glucose === 'igt';
+  const metText = met ? ('有' + (bmi >= 24 ? '（BMI ' + bmi + '）' : '（血糖/胰岛素异常）')) : '未见明显';
+
+  const ev = [
+    {k:'高雄激素（临床）', v: haSigns.length ? haSigns.join('、') : '无明显表现'},
+    {k:'排卵障碍', v: oa ? oaText : (rec.period ? '月经规律' : '未填写')},
+    {k:'卵巢多囊样改变（PCOM）', v: rec.pcom === 'yes' ? '有' : (rec.pcom === 'no' ? '无' : '未查')},
+  ];
+  const evHtml = ev.map(e=>`<div class="sub-ev"><span class="sub-ev-k">${e.k}</span><span class="sub-ev-v">${e.v}</span></div>`).join('');
+
+  return `<div class="card">
+    <h2>${ico('chart')}PMOS 亚型辅助评估</h2>
+    <div class="sub-type" style="border-color:${t.c};">
+      <div class="sub-name" style="color:${t.c};">${t.n}</div>
+      <div class="sub-desc">${t.d}</div>
+    </div>
+    ${evHtml}
+    <div class="sub-ev"><span class="sub-ev-k">代谢倾向</span><span class="sub-ev-v" style="color:${met?'#C0392B':'#6FB08A'};">${metText}</span></div>
+    <p class="hint" style="margin-top:8px;">* 分型基于鹿特丹标准（三项满足两项），仅作健康管理参考，不构成诊断；确诊请以医生评估为准。</p>
+  </div>`;
+}
+
 function renderHome(){
   const el = document.getElementById('page-home');
   if(!db.record){
@@ -733,6 +812,8 @@ function renderHome(){
       <p class="hint">* 结果基于档案与鹿特丹标准（三选二）简化计算，仅供参考。</p>
       <button class="btn ghost" onclick="showPage('profile')">修改健康档案</button>
     </div>
+
+    ${subtypeHTML()}
 
     <div class="card">
       <h2>${ico('heart')}我的管理方案</h2>
@@ -920,36 +1001,107 @@ function switchProfileTab(name){
   document.getElementById('profile-dynamic').classList.toggle('hidden', name!=='dynamic');
 }
 
-/* ============ 账号信息（可编辑姓名） ============ */
-function accountInfoHTML(){
+/* ============ 我的（账号设置） ============ */
+let meEdit = 'none';
+function persistUser(){
+  if(currentUser) localStorage.setItem('sheyu_user', JSON.stringify(currentUser));
+}
+function maskPhone(p){ return p ? p.slice(0,3) + '****' + p.slice(-4) : '-'; }
+function setMeEdit(v){ meEdit = v; renderMe(); }
+
+function renderMe(){
+  const el = document.getElementById('page-me');
   if(!currentUser){
-    return `<div class="card"><h2>账号信息</h2><p class="hint">未登录。</p></div>`;
+    el.innerHTML = `<div class="card"><h2>我的</h2><p class="hint">未登录。请先在首页登录。</p></div>`;
+    return;
   }
-  return `<div class="card">
-    <h2>账号信息</h2>
-    <label class="f">姓名（医生端会显示这个名字）</label>
-    <input id="acc-name" type="text" maxlength="20" value="${escapeHtml(currentUser.name || '')}" placeholder="请输入你的姓名 / 昵称">
-    <button class="btn primary" onclick="saveAccountName()">保存姓名</button>
-    <p class="hint" id="acc-name-msg"></p>
-    <div class="plan-item"><b>手机号（账号）</b><span>${escapeHtml(currentUser.phone || '-')}</span></div>
-    <button class="btn ghost" onclick="logoutUser()">退出登录</button>
+  const u = currentUser;
+  const header = `<div class="card me-header">
+    <div class="me-avatar">${escapeHtml((u.name || '我').slice(0,1))}</div>
+    <div class="me-name">${escapeHtml(u.name || '未设置')}</div>
+    <div class="me-phone">${maskPhone(u.phone)}</div>
   </div>`;
+
+  if(meEdit === 'name'){
+    el.innerHTML = header + `<div class="card">
+      <h2>修改姓名</h2>
+      <label class="f">姓名（医生端会显示这个名字）</label>
+      <input id="me-val" type="text" maxlength="20" value="${escapeHtml(u.name || '')}" placeholder="姓名 / 昵称">
+      <button class="btn primary" onclick="saveMe('name')">保存</button>
+      <button class="btn ghost" onclick="setMeEdit('none')">取消</button>
+      <p class="hint" id="me-msg"></p>
+    </div>`;
+    return;
+  }
+  if(meEdit === 'phone'){
+    el.innerHTML = header + `<div class="card">
+      <h2>修改手机号</h2>
+      <label class="f">新手机号</label>
+      <input id="me-val" type="tel" maxlength="11" placeholder="请输入新手机号">
+      <label class="f">当前密码（验证身份）</label>
+      <input id="me-pwd" type="password" placeholder="请输入当前密码">
+      <button class="btn primary" onclick="saveMe('phone')">保存</button>
+      <button class="btn ghost" onclick="setMeEdit('none')">取消</button>
+      <p class="hint" id="me-msg"></p>
+    </div>`;
+    return;
+  }
+  if(meEdit === 'password'){
+    el.innerHTML = header + `<div class="card">
+      <h2>修改密码</h2>
+      <label class="f">当前密码</label>
+      <input id="me-pwd" type="password" placeholder="请输入当前密码">
+      <label class="f">新密码</label>
+      <input id="me-new" type="password" placeholder="新密码（至少 6 位）">
+      <button class="btn primary" onclick="saveMe('password')">保存</button>
+      <button class="btn ghost" onclick="setMeEdit('none')">取消</button>
+      <p class="hint" id="me-msg"></p>
+    </div>`;
+    return;
+  }
+
+  el.innerHTML = header + `
+    <div class="card">
+      <h2>账号信息</h2>
+      <div class="me-row" onclick="setMeEdit('name')"><span>姓名</span><span class="me-val">${escapeHtml(u.name || '未设置')} ›</span></div>
+      <div class="me-row" onclick="setMeEdit('phone')"><span>手机号</span><span class="me-val">${maskPhone(u.phone)} ›</span></div>
+      <div class="me-row" onclick="setMeEdit('password')"><span>修改密码</span><span class="me-val">›</span></div>
+    </div>
+    <button class="btn ghost" onclick="logoutUser()">退出登录</button>
+    <p class="hint" style="text-align:center;margin:10px 0;">手机号是你的登录账号</p>`;
 }
-function saveAccountName(){
-  const name = document.getElementById('acc-name').value.trim();
-  const msg = document.getElementById('acc-name-msg');
-  if(!name){ if(msg) msg.innerHTML = '❌ 请输入姓名'; return; }
-  if(name.length > 20){ if(msg) msg.innerHTML = '❌ 姓名不能超过 20 个字'; return; }
-  callBackend('updateProfile', {userId: currentUser.id, name}).then(d=>{
-    if(d.ok){
-      currentUser.name = name;
-      localStorage.setItem('sheyu_user', JSON.stringify(currentUser));
-      if(msg) msg.innerHTML = '✅ 已保存，医生端会显示这个名字';
-    } else {
-      if(msg) msg.innerHTML = '❌ ' + (d.error || '保存失败');
-    }
-  });
+
+function saveMe(type){
+  const msg = document.getElementById('me-msg');
+  if(type === 'name'){
+    const name = document.getElementById('me-val').value.trim();
+    if(!name){ if(msg) msg.innerHTML = '❌ 请输入姓名'; return; }
+    if(name.length > 20){ if(msg) msg.innerHTML = '❌ 姓名不能超过 20 个字'; return; }
+    callBackend('updateProfile', {userId: currentUser.id, name}).then(d=>{
+      if(d.ok){ currentUser.name = name; persistUser(); meEdit='none'; renderMe(); alert('姓名已保存'); }
+      else if(msg) msg.innerHTML = '❌ ' + (d.error || '保存失败');
+    });
+  } else if(type === 'phone'){
+    const phone = document.getElementById('me-val').value.trim();
+    const pwd = document.getElementById('me-pwd').value;
+    if(!/^1[3-9]\d{9}$/.test(phone)){ if(msg) msg.innerHTML = '❌ 手机号格式不正确'; return; }
+    if(!pwd){ if(msg) msg.innerHTML = '❌ 请输入当前密码'; return; }
+    callBackend('updatePhone', {userId: currentUser.id, phone, password: pwd}).then(d=>{
+      if(d.ok){ currentUser.phone = phone; persistUser(); meEdit='none'; renderMe(); alert('手机号已修改，下次请用新号码登录'); }
+      else if(msg) msg.innerHTML = '❌ ' + (d.error || '修改失败');
+    });
+  } else if(type === 'password'){
+    const oldPwd = document.getElementById('me-pwd').value;
+    const newPwd = document.getElementById('me-new').value;
+    if(!oldPwd || !newPwd){ if(msg) msg.innerHTML = '❌ 请填写完整'; return; }
+    if(newPwd.length < 6){ if(msg) msg.innerHTML = '❌ 新密码至少 6 位'; return; }
+    callBackend('changePassword', {userId: currentUser.id, oldPassword: oldPwd, newPassword: newPwd}).then(d=>{
+      if(d.ok){ meEdit='none'; renderMe(); alert('密码已修改'); }
+      else if(msg) msg.innerHTML = '❌ ' + (d.error || '修改失败');
+    });
+  }
 }
+
 function logoutUser(){
   if(!confirm('确定退出登录吗？')) return;
   localStorage.removeItem('sheyu_user');
@@ -958,53 +1110,75 @@ function logoutUser(){
   showLanding();
 }
 
-/* ============ 身体情况分析（人体模型） ============ */
+/* ============ 体型 / 身体状态分析（女性剪影，5 档） ============ */
 function bodyAnalysisHTML(){
   const rec = db.record || {};
-  const bmi = parseFloat(rec.bmi) || 0;
-  const r = calcRisk(rec);
-  const dotColor = (lvl)=> lvl>=2 ? '#C0392B' : (lvl===1 ? '#D9A441' : '#8A7078');
+  const h = parseFloat(rec.height) || 0;
+  const w = parseFloat(rec.weight) || 0;
+  const waist = parseFloat(rec.waist) || 0;
+  const bmi = (h && w) ? +(w / ((h / 100) ** 2)).toFixed(1) : 0;
 
-  const hairMap = {no:'无', yes:'有', severe:'明显'};
-  const acneMap = {none:'无', light:'轻', mid:'中', heavy:'重'};
-  const periodMap = {regular:'规律', infrequent:'稀发', frequent:'频发', amenorrhea:'闭经'};
-  const metabMap = {none:'正常', light:'轻度异常', severe:'明显异常'};
-
-  const items = [
-    {k:'head',  name:'头发（脱发）',   text: rec.hairLoss ? hairMap[rec.hairLoss] : '未填', lvl: rec.hairLoss==='severe'?2:(rec.hairLoss==='yes'?1:0)},
-    {k:'face',  name:'面部（痤疮）',   text: rec.acne ? acneMap[rec.acne] : '未填',       lvl: (rec.acne==='heavy')?2:((rec.acne==='mid'||rec.acne==='light')?1:0)},
-    {k:'chin',  name:'面颊（多毛）',   text: rec.hirsutism==='yes'?'有':'无',            lvl: rec.hirsutism==='yes'?1:0},
-    {k:'belly', name:'体重 / 腰围',    text: bmi ? ('BMI '+bmi) : '未填',                lvl: bmi>=28?2:(bmi>=24?1:0)},
-    {k:'pelvis',name:'卵巢 / 月经',    text: rec.period ? periodMap[rec.period] : '未填', lvl: rec.period==='amenorrhea'?2:((rec.period&&rec.period!=='regular')?1:0)},
-    {k:'meat',  name:'代谢（血糖/胰岛素）', text: metabMap[r.metabolic] || '未填',      lvl: r.metabolic==='severe'?2:(r.metabolic==='light'?1:0)},
+  // 5 档体型（wa/belly/hem 为半宽，viewBox 宽 200、中心 100）
+  const TIERS = [
+    {name:'偏瘦',     wa:15, be:15, hm:40, color:'#7FA8C9', tip:'体重偏低，注意均衡营养、规律作息。'},
+    {name:'正常',     wa:18, be:20, hm:43, color:'#6FB08A', tip:'体重在健康范围内，继续保持良好习惯。'},
+    {name:'超重',     wa:23, be:27, hm:46, color:'#D9A441', tip:'体重偏高，建议控制精制碳水、增加运动。'},
+    {name:'肥胖',     wa:29, be:35, hm:49, color:'#E08A5F', tip:'肥胖会增加代谢风险，建议积极减重。'},
+    {name:'重度肥胖', wa:35, be:43, hm:52, color:'#C0392B', tip:'重度肥胖，建议在医生指导下科学减重。'},
   ];
+  let idx = -1;
+  if(bmi){
+    if(bmi < 18.5) idx = 0;
+    else if(bmi < 24) idx = 1;
+    else if(bmi < 28) idx = 2;
+    else if(bmi < 32) idx = 3;
+    else idx = 4;
+  }
+  const t = idx >= 0 ? TIERS[idx] : TIERS[1];
 
-  const pos = {head:{x:100,y:18}, face:{x:100,y:52}, chin:{x:119,y:70}, belly:{x:100,y:160}, pelvis:{x:100,y:200}, meat:{x:78,y:176}};
-  const dots = items.filter(i=>i.lvl>0).map(i=>{
-    const p = pos[i.k], c = dotColor(i.lvl);
-    return `<circle cx="${p.x}" cy="${p.y}" r="5.5" fill="${c}" stroke="#fff" stroke-width="1.8"/>
-      <circle cx="${p.x}" cy="${p.y}" r="10" fill="none" stroke="${c}" stroke-width="1.4" opacity="0.45"/>`;
-  }).join('');
+  // 剪影路径：只改变腰腹宽窄
+  const cx = 100, sh = 30;
+  const dress = `M ${cx-sh} 84 C ${cx-sh-2} 100, ${cx-t.wa-2} 116, ${cx-t.wa} 134 C ${cx-t.wa} 150, ${cx-t.be} 158, ${cx-t.be} 176 C ${cx-t.be+2} 200, ${cx-t.hm-4} 270, ${cx-t.hm} 340 L ${cx+t.hm} 340 C ${cx+t.hm+4} 270, ${cx+t.be-2} 200, ${cx+t.be} 176 C ${cx+t.be} 158, ${cx+t.wa} 150, ${cx+t.wa} 134 C ${cx+t.wa+2} 116, ${cx+sh+2} 100, ${cx+sh} 84 Z`;
 
-  const legend = items.map(i=>`<div class="body-li"><span class="body-dot" style="background:${dotColor(i.lvl)};"></span><span class="body-name">${i.name}</span><span class="body-val" style="color:${dotColor(i.lvl)};">${i.text}</span></div>`).join('');
-  const anyDot = items.some(i=>i.lvl>0);
+  // 症状标记（加分项）
+  const spots = [];
+  if(rec.hairLoss === 'yes' || rec.hairLoss === 'severe') spots.push({x:100, y:24});
+  if(rec.acne && rec.acne !== 'none') spots.push({x:100, y:52});
+  if(rec.hirsutism === 'yes') spots.push({x:119, y:68});
+  if(rec.period && rec.period !== 'regular') spots.push({x:100, y:196});
+  const dots = spots.map(s=>`<circle cx="${s.x}" cy="${s.y}" r="5" fill="#C0392B" stroke="#fff" stroke-width="1.6"/>`).join('');
+
+  // 腰围提示（中心性肥胖）
+  let waistNote = '';
+  if(waist){
+    if(waist >= 85) waistNote = `腰围 ${waist}cm · <b style="color:#C0392B;">提示中心性肥胖</b>`;
+    else if(waist >= 80) waistNote = `腰围 ${waist}cm · 接近临界，注意控制`;
+    else waistNote = `腰围 ${waist}cm · 正常`;
+  }
+
+  const pct = idx >= 0 ? (idx / 4 * 100) : 50;
 
   return `<div class="card">
-    <h2>身体情况分析</h2>
-    <p class="hint">根据基础档案自动生成，彩色圆点为需要关注的部位</p>
+    <h2>体型与身体状态</h2>
     <div class="body-wrap">
-      <svg class="body-svg" viewBox="0 0 200 330" fill="none">
-        <ellipse cx="100" cy="44" rx="27" ry="33" stroke="#D8A7B1" stroke-width="2.4"/>
-        <path d="M93 76 L93 90 M107 76 L107 90" stroke="#D8A7B1" stroke-width="2.4"/>
-        <path d="M73 90 Q60 96 58 122 L54 168 Q52 186 58 202 L142 202 Q148 186 146 168 L142 122 Q140 96 127 90 Z" stroke="#D8A7B1" stroke-width="2.4"/>
-        <path d="M64 98 Q50 108 48 148 L46 196" stroke="#D8A7B1" stroke-width="2.4"/>
-        <path d="M136 98 Q150 108 152 148 L154 196" stroke="#D8A7B1" stroke-width="2.4"/>
-        <path d="M84 202 L78 300 M116 202 L122 300" stroke="#D8A7B1" stroke-width="2.4"/>
+      <svg class="body-svg" viewBox="0 0 200 370" fill="none">
+        <ellipse cx="100" cy="46" rx="22" ry="27" stroke="#D8A7B1" stroke-width="2.4"/>
+        <path d="M94 68 L94 82 M106 68 L106 82" stroke="#D8A7B1" stroke-width="2.4"/>
+        <path d="${dress}" stroke="#D8A7B1" stroke-width="2.6" fill="#FBE9EF" fill-opacity="0.55"/>
         ${dots}
       </svg>
-      <div class="body-legend">${legend}</div>
+      <div class="body-info">
+        <div class="body-status" style="color:${t.color};">${bmi ? t.name : '未填写'}</div>
+        <div class="body-bmi">BMI <b>${bmi ? bmi.toFixed(1) : '—'}</b></div>
+        <div class="body-tip">${bmi ? t.tip : '填写身高体重后，自动匹配体型并给出提示。'}</div>
+        ${waistNote ? `<div class="body-waist">${waistNote}</div>` : ''}
+        <div class="body-bar">
+          <div class="body-bar-track"><span class="body-bar-dot" style="left:${pct}%;"></span></div>
+          <div class="body-bar-labels"><span>偏瘦</span><span>重度肥胖</span></div>
+        </div>
+      </div>
     </div>
-    ${anyDot ? '' : '<p class="hint" style="margin-top:8px;">填写下方档案并保存后，这里会自动标出需要关注的部位。</p>'}
+    <p class="body-note">本示意图仅为健康管理参考，不替代临床医生诊断。</p>
   </div>`;
 }
 
@@ -1017,7 +1191,6 @@ function renderRecord(){
   const chk = (key,val)=> v(key)==val ? 'checked' : '';
 
   el.innerHTML = `
-    ${accountInfoHTML()}
     ${bodyAnalysisHTML()}
     <div class="card">
       <h2>基础档案</h2>
