@@ -13,6 +13,63 @@ const hash = (s) => crypto.createHash("sha256").update(String(s)).digest("hex");
 const uid = () => crypto.randomUUID();
 const invite = () => crypto.randomBytes(3).toString("hex").toUpperCase();
 
+// ---------- 阿里云号码认证「短信认证」（RPC 签名，无第三方依赖） ----------
+function percentEncode(str) {
+  return encodeURIComponent(str).replace(/[!'()*]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase());
+}
+
+async function aliyunPvsCall(action, bizParams) {
+  const accessKeyId = process.env.ALIYUN_ACCESS_KEY_ID;
+  const accessKeySecret = process.env.ALIYUN_ACCESS_KEY_SECRET;
+  if (!accessKeyId || !accessKeySecret) return { Code: "ConfigError", Message: "短信服务未配置（缺少 AccessKey）" };
+  const params = {
+    AccessKeyId: accessKeyId,
+    Action: action,
+    Format: "JSON",
+    RegionId: "cn-hangzhou",
+    SignatureMethod: "HMAC-SHA1",
+    SignatureNonce: crypto.randomUUID(),
+    SignatureVersion: "1.0",
+    Timestamp: new Date().toISOString().replace(/\.\d{3}Z$/, "Z"),
+    Version: "2017-05-25",
+    ...bizParams,
+  };
+  const keys = Object.keys(params).sort();
+  const canonical = keys.map((k) => percentEncode(k) + "=" + percentEncode(params[k])).join("&");
+  const stringToSign = "GET&%2F&" + percentEncode(canonical);
+  const sig = crypto.createHmac("sha1", accessKeySecret + "&").update(stringToSign).digest("base64");
+  const url = "https://dypnsapi.aliyuncs.com/?Signature=" + percentEncode(sig) + "&" + canonical;
+  const resp = await fetch(url);
+  try { return await resp.json(); } catch (e) { return { Code: "ParseError", Message: String(e) }; }
+}
+
+async function sendPvsCode(phone) {
+  const signName = process.env.ALIYUN_PNVS_SIGN_NAME || process.env.ALIYUN_SMS_SIGN_NAME;
+  const templateCode = process.env.ALIYUN_PNVS_TEMPLATE_CODE || process.env.ALIYUN_SMS_TEMPLATE_CODE;
+  if (!signName || !templateCode) return { ok: false, error: "短信服务未配置（缺少签名/模板）" };
+  const j = await aliyunPvsCall("SendSmsVerifyCode", {
+    PhoneNumber: phone,
+    SignName: signName,
+    TemplateCode: templateCode,
+    CountryCode: "86",
+    ValidTime: "300",
+    CodeLength: "6",
+  });
+  if (j && j.Code === "OK") return { ok: true };
+  return { ok: false, error: (j && (j.Message || j.Code)) || "发送失败" };
+}
+
+async function checkPvsCode(phone, code) {
+  const j = await aliyunPvsCall("CheckSmsVerifyCode", {
+    PhoneNumber: phone,
+    VerifyCode: code,
+    CountryCode: "cn",
+    CaseAuthPolicy: "0",
+  });
+  if (j && j.Code === "OK" && j.Model && j.Model.VerifyResult === "PASS") return { ok: true };
+  return { ok: false, error: (j && (j.Message || j.Code)) || "验证码错误" };
+}
+
 export const handler = async (event) => {
   if (event.httpMethod === "OPTIONS") return { statusCode: 200, headers: CORS, body: "" };
   if (event.httpMethod !== "POST") return { statusCode: 405, headers: CORS, body: JSON.stringify({ ok: false, error: "仅支持 POST" }) };
@@ -23,6 +80,7 @@ export const handler = async (event) => {
   const ok = (data) => ({ statusCode: 200, headers: CORS, body: JSON.stringify({ ok: true, ...data }) });
   const fail = (msg) => ({ statusCode: 200, headers: CORS, body: JSON.stringify({ ok: false, error: msg }) });
 
+
   let body;
   try { body = JSON.parse(event.body || "{}"); }
   catch { return fail("请求体错误"); }
@@ -31,26 +89,28 @@ export const handler = async (event) => {
   try {
     // 注册
     if (action === "register") {
-      const name = String(body.name || "").trim();
+      const phone = String(body.phone || "").trim();
       const role = body.role === "doctor" ? "doctor" : "patient";
       const password = String(body.password || "");
-      if (!name || !password) return fail("请填写姓名和密码");
+      const name = String(body.name || "").trim() || (role === "doctor" ? "医生" + phone.slice(-4) : "用户" + phone.slice(-4));
+      if (!/^1[3-9]\d{9}$/.test(phone)) return fail("手机号格式不正确");
+      if (!password) return fail("请填写密码");
       const users = await read("users");
-      if (users.some((u) => u.name === name)) return fail("该姓名已注册，请直接登录");
-      const user = { id: uid(), name, role, pw: hash(password), inviteCode: role === "doctor" ? invite() : null, createdAt: Date.now() };
+      if (users.some((u) => u.phone === phone)) return fail("该手机号已注册，请直接登录");
+      const user = { id: uid(), phone, name, role, pw: hash(password), inviteCode: role === "doctor" ? invite() : null, createdAt: Date.now() };
       users.push(user);
       await write("users", users);
-      return ok({ user: { id: user.id, name: user.name, role: user.role, inviteCode: user.inviteCode } });
+      return ok({ user: { id: user.id, name: user.name, role: user.role, inviteCode: user.inviteCode, phone: user.phone } });
     }
 
     // 登录
     if (action === "login") {
-      const name = String(body.name || "").trim();
+      const phone = String(body.phone || "").trim();
       const password = String(body.password || "");
       const users = await read("users");
-      const u = users.find((x) => x.name === name);
-      if (!u || u.pw !== hash(password)) return fail("姓名或密码错误");
-      return ok({ user: { id: u.id, name: u.name, role: u.role, inviteCode: u.inviteCode } });
+      const u = users.find((x) => x.phone === phone);
+      if (!u || u.pw !== hash(password)) return fail("手机号或密码错误");
+      return ok({ user: { id: u.id, name: u.name, role: u.role, inviteCode: u.inviteCode, phone: u.phone } });
     }
 
     // 绑定
@@ -155,6 +215,47 @@ export const handler = async (event) => {
       const users = await read("users");
       const d = users.find((u) => u.id === b.doctorId);
       return ok({ bound: true, doctorName: d ? d.name : "医生" });
+    }
+
+    // ---------- 绑定手机号 ----------
+    if (action === "bindPhone") {
+      const userId = String(body.userId || "");
+      const phone = String(body.phone || "").trim();
+      if (!userId || !phone) return fail("参数不完整");
+      if (!/^1[3-9]\d{9}$/.test(phone)) return fail("手机号格式不正确");
+      const users = await read("users");
+      const u = users.find((x) => x.id === userId);
+      if (!u) return fail("用户不存在");
+      u.phone = phone;
+      await write("users", users);
+      return ok({ phone });
+    }
+
+    // ---------- 发送短信验证码（号码认证服务） ----------
+    if (action === "sendSmsCode") {
+      const phone = String(body.phone || "").trim();
+      if (!/^1[3-9]\d{9}$/.test(phone)) return fail("手机号格式不正确");
+      const sent = await sendPvsCode(phone);
+      if (!sent.ok) return fail(sent.error);
+      return ok({ sent: true });
+    }
+
+    // ---------- 验证码登录 / 注册（号码认证服务） ----------
+    if (action === "smsLogin") {
+      const phone = String(body.phone || "").trim();
+      const code = String(body.code || "").trim();
+      if (!/^1[3-9]\d{9}$/.test(phone)) return fail("手机号格式不正确");
+      if (!code) return fail("请输入验证码");
+      const checked = await checkPvsCode(phone, code);
+      if (!checked.ok) return fail("验证码错误或已过期");
+      const users = await read("users");
+      let u = users.find((x) => x.phone === phone);
+      if (!u) {
+        u = { id: uid(), name: "用户" + phone.slice(-4), phone, role: "patient", pw: null, inviteCode: null, createdAt: Date.now() };
+        users.push(u);
+        await write("users", users);
+      }
+      return ok({ user: { id: u.id, name: u.name, role: u.role, inviteCode: u.inviteCode, phone: u.phone } });
     }
 
     return fail("未知 action");
