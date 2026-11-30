@@ -258,6 +258,51 @@ export const handler = async (event) => {
       return ok({ user: { id: u.id, name: u.name, role: u.role, inviteCode: u.inviteCode, phone: u.phone } });
     }
 
+    // ---------- 修改个人信息（姓名） ----------
+    if (action === "updateProfile") {
+      const userId = String(body.userId || "");
+      const name = String(body.name || "").trim();
+      if (!userId || !name) return fail("参数不完整");
+      if (name.length > 20) return fail("姓名不能超过 20 个字");
+      const users = await read("users");
+      const u = users.find((x) => x.id === userId);
+      if (!u) return fail("用户不存在");
+      u.name = name;
+      await write("users", users);
+      return ok({ name });
+    }
+
+    // ---------- 修改手机号（需验证密码） ----------
+    if (action === "updatePhone") {
+      const userId = String(body.userId || "");
+      const phone = String(body.phone || "").trim();
+      const password = String(body.password || "");
+      if (!/^1[3-9]\d{9}$/.test(phone)) return fail("手机号格式不正确");
+      const users = await read("users");
+      const u = users.find((x) => x.id === userId);
+      if (!u) return fail("用户不存在");
+      if (u.pw !== hash(password)) return fail("密码错误");
+      if (users.some((x) => x.phone === phone && x.id !== userId)) return fail("该手机号已被使用");
+      u.phone = phone;
+      await write("users", users);
+      return ok({ phone });
+    }
+
+    // ---------- 修改密码 ----------
+    if (action === "changePassword") {
+      const userId = String(body.userId || "");
+      const oldPassword = String(body.oldPassword || "");
+      const newPassword = String(body.newPassword || "");
+      if (newPassword.length < 6) return fail("新密码至少 6 位");
+      const users = await read("users");
+      const u = users.find((x) => x.id === userId);
+      if (!u) return fail("用户不存在");
+      if (u.pw !== hash(oldPassword)) return fail("当前密码错误");
+      u.pw = hash(newPassword);
+      await write("users", users);
+      return ok({});
+    }
+
     return fail("未知 action");
   } catch (e) {
     return { statusCode: 500, headers: CORS, body: JSON.stringify({ ok: false, error: e.message }) };
