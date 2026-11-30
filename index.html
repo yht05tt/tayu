@@ -266,6 +266,15 @@ textarea:focus{border-color:var(--primary);}
 .art[open] summary::after{content:'－';}
 .art .art-body{padding:2px 14px 12px;font-size:13.5px;color:var(--dark);line-height:1.7;}
 .art .art-body p{margin:8px 0;}
+
+/* 身体情况分析 */
+.body-wrap{display:flex;gap:12px;align-items:center;margin-top:10px;}
+.body-svg{width:132px;height:auto;flex-shrink:0;}
+.body-legend{flex:1;min-width:0;}
+.body-li{display:flex;align-items:center;gap:7px;padding:4px 0;font-size:13px;}
+.body-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.body-name{color:var(--gray);flex:1;}
+.body-val{font-weight:600;white-space:nowrap;}
 </style>
 </head>
 <body>
@@ -911,17 +920,35 @@ function switchProfileTab(name){
   document.getElementById('profile-dynamic').classList.toggle('hidden', name!=='dynamic');
 }
 
-/* ============ 账号信息 ============ */
+/* ============ 账号信息（可编辑姓名） ============ */
 function accountInfoHTML(){
   if(!currentUser){
     return `<div class="card"><h2>账号信息</h2><p class="hint">未登录。</p></div>`;
   }
   return `<div class="card">
     <h2>账号信息</h2>
+    <label class="f">姓名（医生端会显示这个名字）</label>
+    <input id="acc-name" type="text" maxlength="20" value="${escapeHtml(currentUser.name || '')}" placeholder="请输入你的姓名 / 昵称">
+    <button class="btn primary" onclick="saveAccountName()">保存姓名</button>
+    <p class="hint" id="acc-name-msg"></p>
     <div class="plan-item"><b>手机号（账号）</b><span>${escapeHtml(currentUser.phone || '-')}</span></div>
-    <div class="plan-item"><b>姓名</b><span>${escapeHtml(currentUser.name)}</span></div>
     <button class="btn ghost" onclick="logoutUser()">退出登录</button>
   </div>`;
+}
+function saveAccountName(){
+  const name = document.getElementById('acc-name').value.trim();
+  const msg = document.getElementById('acc-name-msg');
+  if(!name){ if(msg) msg.innerHTML = '❌ 请输入姓名'; return; }
+  if(name.length > 20){ if(msg) msg.innerHTML = '❌ 姓名不能超过 20 个字'; return; }
+  callBackend('updateProfile', {userId: currentUser.id, name}).then(d=>{
+    if(d.ok){
+      currentUser.name = name;
+      localStorage.setItem('sheyu_user', JSON.stringify(currentUser));
+      if(msg) msg.innerHTML = '✅ 已保存，医生端会显示这个名字';
+    } else {
+      if(msg) msg.innerHTML = '❌ ' + (d.error || '保存失败');
+    }
+  });
 }
 function logoutUser(){
   if(!confirm('确定退出登录吗？')) return;
@@ -929,6 +956,56 @@ function logoutUser(){
   currentUser = null;
   currentDoctor = null;
   showLanding();
+}
+
+/* ============ 身体情况分析（人体模型） ============ */
+function bodyAnalysisHTML(){
+  const rec = db.record || {};
+  const bmi = parseFloat(rec.bmi) || 0;
+  const r = calcRisk(rec);
+  const dotColor = (lvl)=> lvl>=2 ? '#C0392B' : (lvl===1 ? '#D9A441' : '#8A7078');
+
+  const hairMap = {no:'无', yes:'有', severe:'明显'};
+  const acneMap = {none:'无', light:'轻', mid:'中', heavy:'重'};
+  const periodMap = {regular:'规律', infrequent:'稀发', frequent:'频发', amenorrhea:'闭经'};
+  const metabMap = {none:'正常', light:'轻度异常', severe:'明显异常'};
+
+  const items = [
+    {k:'head',  name:'头发（脱发）',   text: rec.hairLoss ? hairMap[rec.hairLoss] : '未填', lvl: rec.hairLoss==='severe'?2:(rec.hairLoss==='yes'?1:0)},
+    {k:'face',  name:'面部（痤疮）',   text: rec.acne ? acneMap[rec.acne] : '未填',       lvl: (rec.acne==='heavy')?2:((rec.acne==='mid'||rec.acne==='light')?1:0)},
+    {k:'chin',  name:'面颊（多毛）',   text: rec.hirsutism==='yes'?'有':'无',            lvl: rec.hirsutism==='yes'?1:0},
+    {k:'belly', name:'体重 / 腰围',    text: bmi ? ('BMI '+bmi) : '未填',                lvl: bmi>=28?2:(bmi>=24?1:0)},
+    {k:'pelvis',name:'卵巢 / 月经',    text: rec.period ? periodMap[rec.period] : '未填', lvl: rec.period==='amenorrhea'?2:((rec.period&&rec.period!=='regular')?1:0)},
+    {k:'meat',  name:'代谢（血糖/胰岛素）', text: metabMap[r.metabolic] || '未填',      lvl: r.metabolic==='severe'?2:(r.metabolic==='light'?1:0)},
+  ];
+
+  const pos = {head:{x:100,y:18}, face:{x:100,y:52}, chin:{x:119,y:70}, belly:{x:100,y:160}, pelvis:{x:100,y:200}, meat:{x:78,y:176}};
+  const dots = items.filter(i=>i.lvl>0).map(i=>{
+    const p = pos[i.k], c = dotColor(i.lvl);
+    return `<circle cx="${p.x}" cy="${p.y}" r="5.5" fill="${c}" stroke="#fff" stroke-width="1.8"/>
+      <circle cx="${p.x}" cy="${p.y}" r="10" fill="none" stroke="${c}" stroke-width="1.4" opacity="0.45"/>`;
+  }).join('');
+
+  const legend = items.map(i=>`<div class="body-li"><span class="body-dot" style="background:${dotColor(i.lvl)};"></span><span class="body-name">${i.name}</span><span class="body-val" style="color:${dotColor(i.lvl)};">${i.text}</span></div>`).join('');
+  const anyDot = items.some(i=>i.lvl>0);
+
+  return `<div class="card">
+    <h2>身体情况分析</h2>
+    <p class="hint">根据基础档案自动生成，彩色圆点为需要关注的部位</p>
+    <div class="body-wrap">
+      <svg class="body-svg" viewBox="0 0 200 330" fill="none">
+        <ellipse cx="100" cy="44" rx="27" ry="33" stroke="#D8A7B1" stroke-width="2.4"/>
+        <path d="M93 76 L93 90 M107 76 L107 90" stroke="#D8A7B1" stroke-width="2.4"/>
+        <path d="M73 90 Q60 96 58 122 L54 168 Q52 186 58 202 L142 202 Q148 186 146 168 L142 122 Q140 96 127 90 Z" stroke="#D8A7B1" stroke-width="2.4"/>
+        <path d="M64 98 Q50 108 48 148 L46 196" stroke="#D8A7B1" stroke-width="2.4"/>
+        <path d="M136 98 Q150 108 152 148 L154 196" stroke="#D8A7B1" stroke-width="2.4"/>
+        <path d="M84 202 L78 300 M116 202 L122 300" stroke="#D8A7B1" stroke-width="2.4"/>
+        ${dots}
+      </svg>
+      <div class="body-legend">${legend}</div>
+    </div>
+    ${anyDot ? '' : '<p class="hint" style="margin-top:8px;">填写下方档案并保存后，这里会自动标出需要关注的部位。</p>'}
+  </div>`;
 }
 
 /* ============ 渲染：档案表单 ============ */
@@ -941,6 +1018,7 @@ function renderRecord(){
 
   el.innerHTML = `
     ${accountInfoHTML()}
+    ${bodyAnalysisHTML()}
     <div class="card">
       <h2>基础档案</h2>
       <p class="hint">填写您的基础健康信息，用于评估参考，无需频繁修改</p>
@@ -1243,6 +1321,10 @@ async function renderDoctorDashboard(){
     <div class="card">
       <h2>${escapeHtml(currentDoctor.name)} 医生</h2>
       <p class="hint">你的邀请码：<b style="color:var(--primary-deep);font-size:16px;">${escapeHtml(currentDoctor.inviteCode||'')}</b><br>发给患者，让他们在用户端「我的医生」里输入即可绑定。</p>
+      <label class="f">修改我的姓名</label>
+      <input id="doc-name-edit" type="text" maxlength="20" value="${escapeHtml(currentDoctor.name||'')}" placeholder="请输入医生姓名">
+      <button class="btn ghost" onclick="saveDoctorName()">保存姓名</button>
+      <p class="hint" id="doc-name-msg"></p>
     </div>
     <div class="stat-row">
       <div class="stat"><div class="n">${patients.length}</div><div class="l">随访患者</div></div>
@@ -1251,6 +1333,21 @@ async function renderDoctorDashboard(){
     </div>
     <div class="card"><h2>患者列表</h2>${list}</div>
     <div class="card"><h2>${ico('book')}资料管理</h2><p class="hint">在后台喂入医学资料，AI 问答将基于这些资料回答</p><button class="btn ghost" onclick="renderDoctorMaterials()">管理资料</button></div>`;
+}
+function saveDoctorName(){
+  const name = document.getElementById('doc-name-edit').value.trim();
+  const msg = document.getElementById('doc-name-msg');
+  if(!name){ if(msg) msg.innerHTML = '❌ 请输入姓名'; return; }
+  callBackend('updateProfile', {userId: currentDoctor.id, name}).then(d=>{
+    if(d.ok){
+      currentDoctor.name = name;
+      localStorage.setItem('sheyu_user', JSON.stringify(currentDoctor));
+      if(msg) msg.innerHTML = '✅ 已保存';
+      renderDoctorDashboard();
+    } else {
+      if(msg) msg.innerHTML = '❌ ' + (d.error || '保存失败');
+    }
+  });
 }
 async function renderDoctorPatient(pid){
   const r = await callBackend('getMyPatients', {doctorId: currentDoctor.id});
