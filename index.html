@@ -299,6 +299,30 @@ textarea:focus{border-color:var(--primary);}
 .sub-ev:last-child{border-bottom:none;}
 .sub-ev-k{color:var(--gray);}
 .sub-ev-v{color:var(--dark);font-weight:600;text-align:right;}
+
+/* 化验单 */
+.lab-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;}
+.lab-item{font-size:12px;color:var(--gray);}
+.lab-item input{margin-top:2px;}
+.lab-unit{font-size:11px;color:#B0A0A6;}
+.lab-row{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13px;}
+.lab-row:last-child{border-bottom:none;}
+.lab-flag{font-weight:700;}
+.lab-flag.hi{color:#C0392B;}
+.lab-flag.lo{color:#3B7EA1;}
+.lab-flag.ok{color:#6FB08A;}
+
+/* 用药打卡 */
+.med-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13px;}
+.med-row:last-child{border-bottom:none;}
+.med-name{flex:1;}
+.med-row.taken{opacity:0.55;}
+
+/* 打卡清单 */
+.check-row{display:flex;align-items:flex-start;gap:9px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:13.5px;cursor:pointer;}
+.check-row:last-child{border-bottom:none;}
+.check-box{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--primary);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;margin-top:1px;}
+.check-box.on{background:var(--primary);}
 </style>
 </head>
 <body>
@@ -730,18 +754,19 @@ function subtypeHTML(){
     C: {n:'C 型（排卵正常型）', d:'高雄激素 + PCOM（月经正常）', c:'#D9A441'},
     D: {n:'D 型（无高雄激素型）', d:'排卵障碍 + PCOM（无高雄激素表现）', c:'#6FB08A'},
   };
-  const t = typeKey ? TYPES[typeKey] : {n:'未达到分型条件', d:'需在「高雄激素 / 排卵障碍 / PCOM」中满足两项及以上', c:'#8A7078'};
+  const cnt = [ha, oa, pcom].filter(Boolean).length;
+  const t = typeKey ? TYPES[typeKey] : {n:'未达到分型条件', d:'已满足 ' + cnt + ' 项，需满足两项及以上', c:'#8A7078'};
 
   const bmi = parseFloat(rec.bmi) || 0;
   const met = bmi >= 24 || rec.insulin === 'yes' || rec.glucose === 'high' || rec.glucose === 'igt';
   const metText = met ? ('有' + (bmi >= 24 ? '（BMI ' + bmi + '）' : '（血糖/胰岛素异常）')) : '未见明显';
 
   const ev = [
-    {k:'高雄激素（临床）', v: haSigns.length ? haSigns.join('、') : '无明显表现'},
-    {k:'排卵障碍', v: oa ? oaText : (rec.period ? '月经规律' : '未填写')},
-    {k:'卵巢多囊样改变（PCOM）', v: rec.pcom === 'yes' ? '有' : (rec.pcom === 'no' ? '无' : '未查')},
+    {k:'高雄激素（临床）', met: ha, v: haSigns.length ? haSigns.join('、') : '无明显表现'},
+    {k:'排卵障碍', met: oa, v: oa ? oaText : (rec.period ? '月经规律' : '未填写')},
+    {k:'卵巢多囊样改变（PCOM）', met: pcom, v: rec.pcom === 'yes' ? '有' : (rec.pcom === 'no' ? '无' : '未查')},
   ];
-  const evHtml = ev.map(e=>`<div class="sub-ev"><span class="sub-ev-k">${e.k}</span><span class="sub-ev-v">${e.v}</span></div>`).join('');
+  const evHtml = ev.map(e=>`<div class="sub-ev"><span class="sub-ev-k">${e.met ? '✅' : '⬜'} ${e.k}</span><span class="sub-ev-v">${e.v}</span></div>`).join('');
 
   return `<div class="card">
     <h2>${ico('chart')}PMOS 亚型辅助评估</h2>
@@ -751,6 +776,7 @@ function subtypeHTML(){
     </div>
     ${evHtml}
     <div class="sub-ev"><span class="sub-ev-k">代谢倾向</span><span class="sub-ev-v" style="color:${met?'#C0392B':'#6FB08A'};">${metText}</span></div>
+    ${!typeKey ? '<p class="hint" style="margin-top:8px;">💡 补填「超声 PCOM」、月经情况或相关症状后，可提高分型准确度。</p>' : ''}
     <p class="hint" style="margin-top:8px;">* 分型基于鹿特丹标准（三项满足两项），仅作健康管理参考，不构成诊断；确诊请以医生评估为准。</p>
   </div>`;
 }
@@ -830,6 +856,172 @@ function renderHome(){
 }
 
 /* ============ 渲染：记录 ============ */
+/* ============ 化验单解读 ============ */
+const LAB_ITEMS = [
+  {k:'fsh', name:'FSH', unit:'mIU/mL', lo:3.5, hi:12.5},
+  {k:'lh', name:'LH', unit:'mIU/mL', lo:2.4, hi:12.6},
+  {k:'e2', name:'雌二醇 E2', unit:'pg/mL', lo:12.4, hi:233},
+  {k:'t', name:'睾酮 T', unit:'ng/mL', lo:0.1, hi:0.75},
+  {k:'prl', name:'催乳素 PRL', unit:'ng/mL', lo:4.8, hi:23.3},
+  {k:'p', name:'孕酮 P', unit:'ng/mL', lo:0.2, hi:1.5},
+  {k:'glucose', name:'空腹血糖', unit:'mmol/L', lo:3.9, hi:6.1},
+  {k:'insulin', name:'空腹胰岛素', unit:'μIU/mL', lo:2.6, hi:24.9},
+  {k:'tc', name:'总胆固醇', unit:'mmol/L', lo:0, hi:5.2},
+  {k:'tg', name:'甘油三酯', unit:'mmol/L', lo:0, hi:1.7},
+  {k:'hdl', name:'高密度脂蛋白', unit:'mmol/L', lo:1.0, hi:99},
+  {k:'ldl', name:'低密度脂蛋白', unit:'mmol/L', lo:0, hi:3.4},
+];
+function labFlag(item, val){
+  if(!isFinite(val)) return null;
+  if(item.hi < 99 && val > item.hi) return 'hi';
+  if(item.lo > 0 && val < item.lo) return 'lo';
+  return 'ok';
+}
+function labRowsHTML(){
+  const labs = db.labs || {};
+  const rows = LAB_ITEMS.map(item=>{
+    const v = labs[item.k];
+    if(v === undefined || v === '' || !isFinite(v)) return '';
+    const f = labFlag(item, v);
+    const txt = f === 'hi' ? '偏高' : (f === 'lo' ? '偏低' : '正常');
+    const ref = item.hi >= 99 ? ('≥' + item.lo) : (item.lo + '–' + item.hi);
+    return `<div class="lab-row"><span>${item.name}</span><span><b>${v}</b> ${item.unit} <span class="lab-flag ${f}">${txt}</span><span style="color:#B0A0A6;font-size:11px;">（参考 ${ref}）</span></span></div>`;
+  }).filter(Boolean);
+  if(!rows.length) return '<p class="empty">还未录入检验数值</p>';
+  const lh = labs.lh !== undefined ? parseFloat(labs.lh) : NaN;
+  const fsh = labs.fsh !== undefined ? parseFloat(labs.fsh) : NaN;
+  if(isFinite(lh) && isFinite(fsh) && fsh > 0){
+    const ratio = (lh / fsh).toFixed(2);
+    rows.push(`<div class="lab-row"><span>LH/FSH 比值</span><span><b>${ratio}</b> ${ratio >= 2 ? '<span class="lab-flag hi">偏高</span>' : '<span class="lab-flag ok">正常</span>'}<span style="color:#B0A0A6;font-size:11px;">（≥2 可能提示）</span></span></div>`);
+  }
+  return rows.join('');
+}
+function labSectionHTML(){
+  const labs = db.labs || {};
+  const inputs = LAB_ITEMS.map(item=>`<div class="lab-item">${item.name}<input type="number" step="0.01" id="lab-${item.k}" value="${labs[item.k] !== undefined ? labs[item.k] : ''}" placeholder="${item.unit}"><span class="lab-unit">${item.unit}</span></div>`).join('');
+  return `<div class="card">
+    <h2>${ico('chart')}化验单解读</h2>
+    <p class="hint">录入检验数值，自动标高低并给出通俗解读；仅作参考，不构成诊断</p>
+    <div class="lab-grid">${inputs}</div>
+    <button class="btn primary" onclick="saveLabs()">保存并解读</button>
+    <button class="btn ghost" onclick="copyDoctorSummary()">生成给医生的摘要</button>
+    <div style="margin-top:10px;">${labRowsHTML()}</div>
+  </div>`;
+}
+function saveLabs(){
+  const labs = {};
+  LAB_ITEMS.forEach(item=>{
+    const el = document.getElementById('lab-' + item.k);
+    if(el && el.value !== '') labs[item.k] = parseFloat(el.value);
+  });
+  db.labs = labs;
+  save(); renderTrack();
+  alert('化验数值已保存并解读');
+}
+function copyDoctorSummary(){
+  const rec = db.record || {};
+  const labs = db.labs || {};
+  const hasRisk = rec.bmi !== undefined || rec.period;
+  const r = hasRisk ? calcRisk(rec) : null;
+  const lines = ['【云巢护康 · 复诊摘要】'];
+  lines.push('年龄 ' + (rec.age || '-') + ' · BMI ' + (rec.bmi || '-') + ' · 腰围 ' + (rec.waist || '-') + 'cm');
+  lines.push('月经 ' + ({regular:'规律',infrequent:'稀发',frequent:'频发',amenorrhea:'闭经'}[rec.period] || '未填'));
+  if(r) lines.push('风险分层 ' + RISK_META[r.risk].level + '（诊断标准 ' + r.crit + '/3）');
+  const labText = LAB_ITEMS.filter(i=>labs[i.k] !== undefined).map(i=>i.name + ' ' + labs[i.k] + i.unit).join('；');
+  if(labText) lines.push('检验：' + labText);
+  const txt = lines.join('\n');
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(()=>alert('摘要已复制，可粘贴给医生')).catch(()=>prompt('复制以下摘要：', txt));
+  } else { prompt('复制以下摘要：', txt); }
+}
+
+/* ============ 用药打卡 ============ */
+function medSectionHTML(){
+  const meds = arr('meds');
+  const today = todayStr();
+  const checks = arr('medChecks');
+  const taken = checks.filter(c=>c.date === today).map(c=>c.idx);
+  const rows = meds.map((m,i)=>{
+    const on = taken.includes(i);
+    return `<div class="med-row ${on ? 'taken' : ''}"><span class="med-name">${escapeHtml(m.name)}${m.dose ? ' · ' + escapeHtml(m.dose) : ''}${m.freq ? ' · ' + escapeHtml(m.freq) : ''}</span><button class="btn mini" onclick="toggleMed(${i})">${on ? '已服' : '打卡'}</button><button class="btn mini" onclick="delMed(${i})">×</button></div>`;
+  }).join('') || '<p class="empty">还没有用药记录</p>';
+  return `<div class="card">
+    <h2>${ico('bell')}用药打卡</h2>
+    <p class="hint">记录正在使用的药物，每天打卡，方便复诊时回顾</p>
+    <div class="row2"><input id="med-name" placeholder="药名（如二甲双胍）"><input id="med-dose" placeholder="剂量（如 0.5g）"></div>
+    <div class="row2" style="margin-top:8px;"><input id="med-freq" placeholder="频次（如 每日2次）"><button class="btn primary mini" style="margin:0;" onclick="addMed()">添加</button></div>
+    <div style="margin-top:10px;">${rows}</div>
+  </div>`;
+}
+function addMed(){
+  const name = document.getElementById('med-name').value.trim();
+  if(!name){ alert('请输入药名'); return; }
+  arr('meds').push({name, dose: document.getElementById('med-dose').value.trim(), freq: document.getElementById('med-freq').value.trim()});
+  save(); renderTrack();
+}
+function delMed(i){ arr('meds').splice(i,1); save(); renderTrack(); }
+function toggleMed(i){
+  const today = todayStr();
+  const checks = arr('medChecks');
+  const idx = checks.findIndex(c=>c.date === today && c.idx === i);
+  if(idx >= 0) checks.splice(idx,1); else checks.push({date: today, idx: i});
+  save(); renderTrack();
+}
+
+/* ============ 随访 / 复查计划 ============ */
+function followupMonths(){
+  const r = db.record ? calcRisk(db.record) : null;
+  if(!r) return [3,6];
+  return r.risk === 'high' ? [1,3,6] : (r.risk === 'mid' ? [3,6] : [6]);
+}
+function followupSectionHTML(){
+  const months = followupMonths();
+  return `<div class="card">
+    <h2>${ico('calendar')}随访 / 复查计划</h2>
+    <p class="hint">按指南自动生成复查节点（${months.map(m=>m + '个月').join(' / ')}）</p>
+    <button class="btn primary" onclick="genFollowup()">生成随访计划</button>
+    <div style="margin-top:10px;">
+      ${months.map(m=>`<div class="rec-row"><span class="d">${addDays(todayStr(), m*30)}</span><span class="v">${m} 个月复查</span></div>`).join('')}
+    </div>
+  </div>`;
+}
+function genFollowup(){
+  const months = followupMonths();
+  const rem = arr('reminders');
+  months.forEach(m=>{
+    const dt = addDays(todayStr(), m*30);
+    if(!rem.some(x=>x.date === dt && x.label === '随访复查')) rem.push({date: dt, label: '随访复查', done: false});
+  });
+  save(); renderTrack();
+  alert('随访计划已生成，可在「复诊提醒」中查看');
+}
+
+/* ============ 今日生活方案打卡 ============ */
+function planCheckHTML(){
+  const r = db.record ? calcRisk(db.record) : null;
+  if(!r) return '';
+  const today = todayStr();
+  const done = arr('planChecks').filter(c=>c.date === today).map(c=>c.key);
+  const items = (PLANS[r.risk] || []).concat([{t:'睡眠', d:'保证 7–8 小时睡眠，固定作息，睡前少看屏幕。'}]);
+  const rows = items.map((it,i)=>{
+    const key = today + ':' + i;
+    const on = done.includes(key);
+    return `<div class="check-row" onclick="toggleCheck('${key}')"><span class="check-box ${on ? 'on' : ''}">${on ? '✓' : ''}</span><span><b>${it.t}</b>：${escapeHtml(it.d)}</span></div>`;
+  }).join('');
+  return `<div class="card">
+    <h2>${ico('heart')}今日生活方案</h2>
+    <p class="hint">根据风险分层生成，点一下即可打卡</p>
+    ${rows}
+    <p class="hint" style="margin-top:8px;">* 通用健康建议，具体请遵医嘱。</p>
+  </div>`;
+}
+function toggleCheck(key){
+  const checks = arr('planChecks');
+  const idx = checks.findIndex(c=>c.key === key);
+  if(idx >= 0) checks.splice(idx,1); else checks.push({key: key, date: todayStr()});
+  save(); renderTrack();
+}
+
 function renderTrack(){
   const el = document.getElementById('profile-dynamic');
   const cycles = arr('cycles');
@@ -861,7 +1053,8 @@ function renderTrack(){
 
   // 症状
   const sList = symptoms.slice().sort((a,b)=>a.date<b.date?-1:1).reverse().map(x=>{
-    return `<div class="rec-row"><span class="d">${x.date}</span><span class="v">${x.text||''}</span></div>`;
+    const tags = [x.flow?'经量'+x.flow:'', x.mood?'情绪'+x.mood:'', x.pain?'腹痛'+x.pain:''].filter(Boolean).join(' · ');
+    return `<div class="rec-row"><span class="d">${x.date}</span><span class="v">${x.text||''}${tags?'<br><span style="color:#B0A0A6;font-size:11px;">'+tags+'</span>':''}</span></div>`;
   }).join('') || '<p class="empty">暂无症状记录</p>';
 
   // 提醒
@@ -906,6 +1099,12 @@ function renderTrack(){
       <h2>${ico('pen')}症状日记</h2>
       <input type="date" id="s-date" value="${todayStr()}">
       <input type="text" id="s-text" placeholder="记录你的症状（可点下方标签快速添加，或自己输入）" style="margin-top:8px;">
+      <label class="f">经量</label>
+      <select id="s-flow"><option value="">未记录</option><option value="少">少</option><option value="中">中</option><option value="多">多</option></select>
+      <label class="f">情绪</label>
+      <select id="s-mood"><option value="">未记录</option><option value="好">好</option><option value="一般">一般</option><option value="差">差</option></select>
+      <label class="f">腹痛</label>
+      <select id="s-pain"><option value="">未记录</option><option value="无">无</option><option value="轻">轻</option><option value="中">中</option><option value="重">重</option></select>
       <p class="hint" style="margin-top:10px;">常见 PMOS 症状（点选快速添加，可多选）：</p>
       <div class="sym-tags">
         <button class="sym-tag" onclick="addTag('月经稀发')">月经稀发</button>
@@ -937,7 +1136,12 @@ function renderTrack(){
       </div>
       <h3>我的提醒</h3>
       ${rList}
-    </div>`;
+    </div>
+
+    ${planCheckHTML()}
+    ${labSectionHTML()}
+    ${medSectionHTML()}
+    ${followupSectionHTML()}`;
 }
 
 function addCycle(){
@@ -968,7 +1172,13 @@ function addSymptom(){
   const d = document.getElementById('s-date').value;
   const t = document.getElementById('s-text').value.trim();
   if(!d) return;
-  arr('symptoms').push({date:d, text:t});
+  arr('symptoms').push({
+    date: d,
+    text: t,
+    flow: document.getElementById('s-flow').value,
+    mood: document.getElementById('s-mood').value,
+    pain: document.getElementById('s-pain').value
+  });
   save(); renderTrack();
 }
 function addReminder(){
